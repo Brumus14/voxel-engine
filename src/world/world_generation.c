@@ -66,6 +66,7 @@ world_generation_chunk_terrain(struct vec3i chunk_position, int seed) {
                 mountain_values[z * CHUNK_SIZE_X + x] / 2 + 0.5;
 
             // float height_value =
+            // float height_value = mountain_noise_value * 256;
             float height_value = mountain_noise_value * 256;
             //     (pow(1000, mountain_noise_value) - 1) / (1000 - 1);
             // 1 - fabs(mountain_noise_value);

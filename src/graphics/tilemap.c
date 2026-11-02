@@ -1,7 +1,6 @@
 #include "tilemap.h"
 #include "texture.h"
-
-#include <stdio.h>
+#include <math.h>
 
 void tilemap_init(struct tilemap *tilemap, char *texture_path,
                   enum texture_filter texture_filter, int tile_width,
@@ -26,6 +25,14 @@ void tilemap_init(struct tilemap *tilemap, char *texture_path,
 
 void tilemap_destroy(struct tilemap *tilemap) {
     texture_destroy(&tilemap->texture);
+}
+
+void tilemap_mipmap(struct tilemap *tilemap) {
+    tilemap->texture.mipmap_enabled = true;
+    tilemap->texture.mipmap_level_filter = TEXTURE_MIPMAP_LEVEL_FILTER_LINEAR;
+    tilemap->texture.mipmap_max_level_enabled = true;
+    tilemap->texture.mipmap_max_level = (int)floor(log2(tilemap->tile_width));
+    texture_mipmap(&tilemap->texture);
 }
 
 struct rectangle tilemap_get_tile_rectangle(struct tilemap *tilemap,

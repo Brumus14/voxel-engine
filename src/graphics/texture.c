@@ -27,15 +27,51 @@ GLenum to_gl_wrap(enum texture_wrap wrap) {
     }
 }
 
+GLenum to_gl_mipmap_filter(enum texture_filter filter,
+                           enum texture_mipmap_level_filter level_filter) {
+    switch (filter) {
+    case TEXTURE_FILTER_NEAREST:
+        switch (level_filter) {
+        case TEXTURE_MIPMAP_LEVEL_FILTER_NEAREST:
+            return GL_NEAREST_MIPMAP_NEAREST;
+        case TEXTURE_MIPMAP_LEVEL_FILTER_LINEAR:
+            return GL_NEAREST_MIPMAP_LINEAR;
+        default:
+            return GL_NEAREST_MIPMAP_LINEAR;
+        }
+    case TEXTURE_FILTER_LINEAR:
+        switch (level_filter) {
+        case TEXTURE_MIPMAP_LEVEL_FILTER_NEAREST:
+            return GL_LINEAR_MIPMAP_NEAREST;
+        case TEXTURE_MIPMAP_LEVEL_FILTER_LINEAR:
+            return GL_LINEAR_MIPMAP_LINEAR;
+        default:
+            return GL_LINEAR_MIPMAP_LINEAR;
+        }
+    default:
+        return GL_LINEAR_MIPMAP_LINEAR;
+    }
+}
+
 void texture_init(struct texture *texture, enum texture_filter filter,
                   enum texture_wrap wrap) {
     GL_CALL(glGenTextures(1, &texture->gl_id));
     texture->filter = filter;
     texture->wrap = wrap;
+    texture->mipmap_enabled = false;
 }
 
 void texture_destroy(struct texture *texture) {
     GL_CALL(glDeleteTextures(1, &texture->gl_id));
+}
+
+void texture_mipmap(struct texture *texture) {
+    GL_CALL(glGenerateMipmap(GL_TEXTURE_2D));
+
+    if (texture->mipmap_max_level_enabled) {
+        GL_CALL(glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MAX_LEVEL,
+                                texture->mipmap_max_level));
+    }
 }
 
 void texture_bind(struct texture *texture) {
@@ -45,7 +81,17 @@ void texture_bind(struct texture *texture) {
     GLenum gl_filter = to_gl_filter(texture->filter);
     GLenum gl_wrap = to_gl_wrap(texture->wrap);
 
-    GL_CALL(glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MIN_FILTER, gl_filter));
+    if (texture->mipmap_enabled) {
+        GLenum gl_mipmap_filter =
+            to_gl_mipmap_filter(texture->filter, texture->mipmap_level_filter);
+
+        GL_CALL(glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MIN_FILTER,
+                                gl_mipmap_filter));
+    } else {
+        GL_CALL(
+            glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MIN_FILTER, gl_filter));
+    }
+
     GL_CALL(glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MAG_FILTER, gl_filter));
     GL_CALL(glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_S, gl_wrap));
     GL_CALL(glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_T, gl_wrap));
@@ -70,6 +116,10 @@ void texture_load(struct texture *texture, char *path) {
     GL_CALL(glTexImage2D(GL_TEXTURE_2D, 0, gl_format, texture->size.x,
                          texture->size.y, 0, gl_format, GL_UNSIGNED_BYTE,
                          stb_texture));
+
+    if (texture->mipmap_enabled) {
+        texture_mipmap(texture);
+    }
 
     stbi_image_free(stb_texture);
 }

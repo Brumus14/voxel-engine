@@ -13,6 +13,9 @@ enum block_type {
     BLOCK_TYPE_LOG,
     BLOCK_TYPE_DIAMOND,
     BLOCK_TYPE_LEAF,
+    BLOCK_TYPE_CHECKERBOARD_2,
+    BLOCK_TYPE_CHECKERBOARD_8,
+    BLOCK_TYPE_CHECKERBOARD_16,
 };
 
 enum block_face {
@@ -39,6 +42,9 @@ static const struct block_data block_data[] = {
     [BLOCK_TYPE_LOG] = {{6, 6, 7, 7, 6, 6}, true, true},
     [BLOCK_TYPE_DIAMOND] = {{8, 8, 8, 8, 8, 8}, true, true},
     [BLOCK_TYPE_LEAF] = {{9, 9, 9, 9, 9, 9}, false, true},
+    [BLOCK_TYPE_CHECKERBOARD_2] = {{10, 10, 10, 10, 10, 10}, true, true},
+    [BLOCK_TYPE_CHECKERBOARD_8] = {{11, 11, 11, 11, 11, 11}, true, true},
+    [BLOCK_TYPE_CHECKERBOARD_16] = {{12, 12, 12, 12, 12, 12}, true, true},
 };
 
 // MINECRAFT TEXTURES
