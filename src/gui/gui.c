@@ -14,8 +14,9 @@ void gui_init(struct gui *gui, struct window *window) {
                               "res/shaders/gui.frag");
     shader_program_link(&gui->shader_program);
 
-    gui->gl_orthographic_matrix_location = GL_CALL_R(
-        glGetUniformLocation(gui->shader_program.gl_id, "orthographic"), GLint);
+    uniform_variable_init(&gui->orthographic_matrix_uniform,
+                          &gui->shader_program, "orthographic",
+                          UNIFORM_VARIABLE_TYPE_MATRIX_4X4);
 }
 
 void gui_destroy(struct gui *gui) {
@@ -34,8 +35,8 @@ void gui_update_matrix_uniform(struct gui *gui) {
               glm_orthographic);
 
     // TODO: Remove raw opengl into renderer
-    GL_CALL(glUniformMatrix4fv(gui->gl_orthographic_matrix_location, 1,
-                               GL_FALSE, glm_orthographic[0]));
+    uniform_variable_set(&gui->orthographic_matrix_uniform,
+                         glm_orthographic[0]);
 }
 
 void gui_draw(struct gui *gui) {

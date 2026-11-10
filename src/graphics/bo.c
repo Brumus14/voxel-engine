@@ -67,6 +67,13 @@ void bo_bind(struct bo *bo) {
     GL_CALL(glBindBuffer(gl_type, bo->gl_id));
 }
 
+void bo_bind_base(struct bo *bo, unsigned int index) {
+    if (bo->type == BO_TYPE_STORAGE) {
+        GLenum gl_type = to_gl_type(bo->type);
+        GL_CALL(glBindBufferBase(gl_type, index, bo->gl_id));
+    }
+}
+
 void bo_upload(struct bo *bo, unsigned int data_size, void *data,
                enum bo_usage usage) {
     if (!bo) {

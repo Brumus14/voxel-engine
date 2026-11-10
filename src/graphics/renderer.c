@@ -66,7 +66,14 @@ void renderer_draw_elements(enum draw_mode mode, unsigned int count,
                            0));
 }
 
+void renderer_draw_instanced(enum draw_mode mode, unsigned int start_index,
+                             unsigned int index_count,
+                             unsigned int instance_count) {
+    GL_CALL(glDrawArraysInstanced(to_gl_draw_mode(mode), start_index,
+                                  index_count, instance_count));
+}
+
 // Get polygon mode?
 void renderer_set_polygon_mode(enum polygon_mode mode) {
-    glPolygonMode(GL_FRONT_AND_BACK, to_gl_polygon_mode(mode));
+    GL_CALL(glPolygonMode(GL_FRONT_AND_BACK, to_gl_polygon_mode(mode)));
 }

@@ -43,7 +43,8 @@ int main() {
     window_init(&window, 400, 400, "voxels!", &camera);
 
     renderer_init();
-    renderer_set_clear_colour(0.53, 0.81, 0.92, 1.0);
+    // renderer_set_clear_colour(0.53, 0.81, 0.92, 1.0);
+    renderer_set_clear_colour(1.0, 0.0, 0.0, 1.0);
 
     camera_init(&camera, VEC3D_ZERO, VEC3D_ZERO, 90.0,
                 window_get_aspect_ratio(&window), 0.1, 1000.0);
@@ -63,7 +64,9 @@ int main() {
     // 21474836.0
     // 2147483.0
     struct player player;
-    player_init(&player, (struct vec3d){8.0, 128.0, 8.0}, VEC3D_ZERO, 0.05,
+    // player_init(&player, (struct vec3d){8.0, 128.0, 8.0}, VEC3D_ZERO, 0.05,
+    //             &camera);
+    player_init(&player, (struct vec3d){8.0, 68.0, 8.0}, VEC3D_ZERO, 0.05,
                 &camera);
 
     while (!window_should_close(&window)) {

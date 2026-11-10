@@ -112,7 +112,8 @@ void chunk_init(struct chunk *chunk, struct vec3i position,
                 enum chunk_type type);
 void chunk_destroy(struct chunk *chunk);
 void chunk_update_buffers(struct chunk *chunk);
-void chunk_draw(struct chunk *chunk, int gl_chunk_position_location);
+void chunk_draw(struct chunk *chunk,
+                struct uniform_variable *chunk_position_uniform);
 void chunk_generate_mesh(struct chunk *chunk, struct chunk **neighbors);
 enum block_type chunk_get_block(struct chunk *chunk, struct vec3i position);
 void chunk_set_block(struct chunk *chunk, struct vec3i position,

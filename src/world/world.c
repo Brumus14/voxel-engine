@@ -61,53 +61,48 @@ void world_init(struct world *world) {
     shader_program_use(&world->shader_program);
 
     // TODO: Abstract opengl calls
-    world->gl_chunk_position_location = GL_CALL_R(
-        glGetUniformLocation(world->shader_program.gl_id, "chunk_position"),
-        GLint);
-    world->gl_tilemap_width_location = GL_CALL_R(
-        glGetUniformLocation(world->shader_program.gl_id, "tilemap_width"),
-        GLint);
-    world->gl_tilemap_height_location = GL_CALL_R(
-        glGetUniformLocation(world->shader_program.gl_id, "tilemap_height"),
-        GLint);
-    world->gl_tilemap_tiles_width_location =
-        GL_CALL_R(glGetUniformLocation(world->shader_program.gl_id,
-                                       "tilemap_tiles_width"),
-                  GLint);
-    world->gl_tilemap_tiles_height_location =
-        GL_CALL_R(glGetUniformLocation(world->shader_program.gl_id,
-                                       "tilemap_tiles_height"),
-                  GLint);
-    world->gl_tilemap_tile_width_location = GL_CALL_R(
-        glGetUniformLocation(world->shader_program.gl_id, "tilemap_tile_width"),
-        GLint);
-    world->gl_tilemap_tile_height_location =
-        GL_CALL_R(glGetUniformLocation(world->shader_program.gl_id,
-                                       "tilemap_tile_height"),
-                  GLint);
-    world->gl_tilemap_margin_location = GL_CALL_R(
-        glGetUniformLocation(world->shader_program.gl_id, "tilemap_margin"),
-        GLint);
-    world->gl_tilemap_spacing_location = GL_CALL_R(
-        glGetUniformLocation(world->shader_program.gl_id, "tilemap_spacing"),
-        GLint);
+    uniform_variable_init(&world->chunk_position_uniform,
+                          &world->shader_program, "chunk_position",
+                          UNIFORM_VARIABLE_TYPE_FLOAT_3);
+    uniform_variable_init(&world->tilemap_width_uniform, &world->shader_program,
+                          "tilemap_width", UNIFORM_VARIABLE_TYPE_UINT_1);
+    uniform_variable_init(&world->tilemap_height_uniform,
+                          &world->shader_program, "tilemap_height",
+                          UNIFORM_VARIABLE_TYPE_UINT_1);
+    uniform_variable_init(&world->tilemap_tiles_width_uniform,
+                          &world->shader_program, "tilemap_tiles_width",
+                          UNIFORM_VARIABLE_TYPE_UINT_1);
+    uniform_variable_init(&world->tilemap_tiles_height_uniform,
+                          &world->shader_program, "tilemap_tiles_height",
+                          UNIFORM_VARIABLE_TYPE_UINT_1);
+    uniform_variable_init(&world->tilemap_tile_width_uniform,
+                          &world->shader_program, "tilemap_tile_width",
+                          UNIFORM_VARIABLE_TYPE_UINT_1);
+    uniform_variable_init(&world->tilemap_tile_height_uniform,
+                          &world->shader_program, "tilemap_tile_height",
+                          UNIFORM_VARIABLE_TYPE_UINT_1);
+    uniform_variable_init(&world->tilemap_margin_uniform,
+                          &world->shader_program, "tilemap_margin",
+                          UNIFORM_VARIABLE_TYPE_UINT_1);
+    uniform_variable_init(&world->tilemap_spacing_uniform,
+                          &world->shader_program, "tilemap_spacing",
+                          UNIFORM_VARIABLE_TYPE_UINT_1);
 
-    GL_CALL(
-        glUniform1ui(world->gl_tilemap_width_location, world->tilemap.width));
-    GL_CALL(
-        glUniform1ui(world->gl_tilemap_height_location, world->tilemap.height));
-    GL_CALL(glUniform1ui(world->gl_tilemap_tiles_width_location,
-                         world->tilemap.tiles_width));
-    GL_CALL(glUniform1ui(world->gl_tilemap_tiles_height_location,
-                         world->tilemap.tiles_height));
-    GL_CALL(glUniform1ui(world->gl_tilemap_tile_width_location,
-                         world->tilemap.tile_width));
-    GL_CALL(glUniform1ui(world->gl_tilemap_tile_height_location,
-                         world->tilemap.tile_height));
-    GL_CALL(
-        glUniform1ui(world->gl_tilemap_margin_location, world->tilemap.margin));
-    GL_CALL(glUniform1ui(world->gl_tilemap_spacing_location,
-                         world->tilemap.spacing));
+    uniform_variable_set(&world->tilemap_width_uniform, &world->tilemap.width);
+    uniform_variable_set(&world->tilemap_height_uniform,
+                         &world->tilemap.height);
+    uniform_variable_set(&world->tilemap_tiles_width_uniform,
+                         &world->tilemap.tiles_width);
+    uniform_variable_set(&world->tilemap_tiles_height_uniform,
+                         &world->tilemap.tiles_height);
+    uniform_variable_set(&world->tilemap_tile_width_uniform,
+                         &world->tilemap.tile_width);
+    uniform_variable_set(&world->tilemap_tile_height_uniform,
+                         &world->tilemap.tile_height);
+    uniform_variable_set(&world->tilemap_margin_uniform,
+                         &world->tilemap.margin);
+    uniform_variable_set(&world->tilemap_spacing_uniform,
+                         &world->tilemap.spacing);
 }
 
 void world_destroy(struct world *world) {
@@ -385,7 +380,7 @@ void world_draw(struct world *world, struct camera *camera) {
             continue;
         }
 
-        chunk_draw(chunk, world->gl_chunk_position_location);
+        chunk_draw(chunk, &world->chunk_position_uniform);
     }
 }
 

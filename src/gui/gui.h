@@ -1,8 +1,7 @@
 #ifndef GUI_GUI_H
 #define GUI_GUI_H
 
-#include "../graphics/window.h"
-#include "../graphics/shader_program.h"
+#include "../graphics/graphics.h"
 #include "element.h"
 #include "image.h"
 
@@ -12,7 +11,7 @@ struct gui {
     struct window *window;
     struct shader_program shader_program;
     // Shouldn't this be perspective?
-    int gl_orthographic_matrix_location;
+    struct uniform_variable orthographic_matrix_uniform;
 };
 
 void gui_init(struct gui *gui, struct window *window);

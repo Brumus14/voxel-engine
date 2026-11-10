@@ -61,8 +61,8 @@ void shader_compile(struct shader *shader) {
         GL_CALL(glGetShaderiv(shader->gl_id, GL_INFO_LOG_LENGTH, &max_length));
 
         char *error = malloc(sizeof(char) * max_length);
-        glGetShaderInfoLog(shader->gl_id, max_length, &max_length,
-                           (GLchar *)error);
+        GL_CALL(glGetShaderInfoLog(shader->gl_id, max_length, &max_length,
+                                   (GLchar *)error));
 
         fprintf(stderr, "shader_compile: %s\n", error);
 

@@ -43,9 +43,8 @@ void chunk_destroy(struct chunk *chunk) {
 void chunk_update_buffers(struct chunk *chunk) {
     // TODO: Instead resize the buffer
     bo_bind(&chunk->ssbo);
-    glBufferData(GL_SHADER_STORAGE_BUFFER,
-                 sizeof(struct face) * chunk->faces.element_count,
-                 chunk->faces.array, GL_DYNAMIC_DRAW);
+    bo_upload(&chunk->ssbo, sizeof(struct face) * chunk->faces.element_count,
+              chunk->faces.array, BO_USAGE_DYNAMIC_DRAW);
 
     // unsigned long vbo_size = chunk->vertices.element_count * sizeof(float);
     // unsigned long ibo_size =
@@ -61,23 +60,25 @@ void chunk_update_buffers(struct chunk *chunk) {
     // chunk->indices_count = chunk->indices.element_count;
 }
 
-void chunk_draw(struct chunk *chunk, int gl_chunk_position_location) {
+void chunk_draw(struct chunk *chunk,
+                struct uniform_variable *chunk_position_uniform) {
     if (!chunk->visible) {
         return;
     }
 
     vao_bind(&chunk->vao);
 
-    bo_bind(&chunk->ssbo);
-    // TODO: Don't use raw opengl calls
-    glBindBufferBase(GL_SHADER_STORAGE_BUFFER, 0, chunk->ssbo.gl_id);
+    bo_bind_base(&chunk->ssbo, 0);
 
-    GL_CALL(glUniform3f(
-        gl_chunk_position_location, chunk->position.x * CHUNK_SIZE_X,
-        chunk->position.y * CHUNK_SIZE_Y, chunk->position.z * CHUNK_SIZE_Z));
+    float chunk_position[3] = {chunk->position.x * CHUNK_SIZE_X,
+                               chunk->position.y * CHUNK_SIZE_Y,
+                               chunk->position.z * CHUNK_SIZE_Z};
+
+    uniform_variable_set(chunk_position_uniform, chunk_position);
 
     // TODO: Use triangle strip?
-    glDrawArraysInstanced(GL_TRIANGLES, 0, 6, chunk->faces.element_count);
+    renderer_draw_instanced(DRAW_MODE_TRIANGLES, 0, 6,
+                            chunk->faces.element_count);
 }
 
 bool is_block_face_active(struct chunk *chunk, struct chunk **neighbors,

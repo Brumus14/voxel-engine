@@ -6,6 +6,7 @@
 #include "../util/thread_pool.h"
 #include "../math/vec3.h"
 #include "../graphics/tilemap.h"
+#include "../graphics/uniform_variable.h"
 #include "chunk.h"
 
 #define WORLD_WORKER_COUNT 8
@@ -20,17 +21,17 @@ struct world {
     struct thread_pool workers;
     struct shader_program shader_program;
 
-    int gl_chunk_position_location;
-    int gl_render_distance;
-    int gl_chunk_size;
-    int gl_tilemap_width_location;
-    int gl_tilemap_height_location;
-    int gl_tilemap_tiles_width_location;
-    int gl_tilemap_tiles_height_location;
-    int gl_tilemap_tile_width_location;
-    int gl_tilemap_tile_height_location;
-    int gl_tilemap_margin_location;
-    int gl_tilemap_spacing_location;
+    struct uniform_variable chunk_position_uniform;
+    struct uniform_variable render_uniform;
+    struct uniform_variable chunk_uniform;
+    struct uniform_variable tilemap_width_uniform;
+    struct uniform_variable tilemap_height_uniform;
+    struct uniform_variable tilemap_tiles_width_uniform;
+    struct uniform_variable tilemap_tiles_height_uniform;
+    struct uniform_variable tilemap_tile_width_uniform;
+    struct uniform_variable tilemap_tile_height_uniform;
+    struct uniform_variable tilemap_margin_uniform;
+    struct uniform_variable tilemap_spacing_uniform;
 };
 
 void world_init(struct world *world);

@@ -9,5 +9,6 @@
 #include "texture.h"
 #include "vao.h"
 #include "window.h"
+#include "uniform_variable.h"
 
 #endif
