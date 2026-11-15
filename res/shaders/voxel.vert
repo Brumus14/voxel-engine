@@ -2,6 +2,7 @@
 
 out vec3 position_frag;
 out vec2 texture_coordinate_frag;
+flat out uint tile_index_frag;
 out vec3 normal_frag;
 
 struct face {
@@ -13,14 +14,6 @@ layout (binding = 0, std430) readonly buffer ssbo {
 };
 
 uniform vec3 chunk_position;
-uniform uint tilemap_width;
-uniform uint tilemap_height;
-uniform uint tilemap_tiles_width;
-uniform uint tilemap_tiles_height;
-uniform uint tilemap_tile_width;
-uniform uint tilemap_tile_height;
-uniform uint tilemap_margin;
-uniform uint tilemap_spacing;
 
 uniform mat4 model_matrix;
 uniform mat4 view_projection_matrix;
@@ -51,15 +44,6 @@ const vec2 texture_coordinates[6] = vec2[](
     vec2(1.0, 0.0),
     vec2(0.0, 0.0)
 );
-
-vec2 get_tile_texture_coordinate(uint face_tile_index) {
-    // TODO: Maybe pass in tile x and y instead of just index
-    uint tile_x = face_tile_index % tilemap_tiles_width;
-    uint tile_y = face_tile_index / tilemap_tiles_width;
-
-    vec2 tile_origin = vec2(tilemap_margin+(tilemap_tile_width + tilemap_spacing) * tile_x, tilemap_margin+(tilemap_tile_height + tilemap_spacing) * tile_y);
-    return (tile_origin + texture_coordinates[gl_VertexID] * vec2(tilemap_tile_width, tilemap_tile_height)) / vec2(tilemap_width, tilemap_height);
-}
 
 void get_position_offset(uint direction, out vec3 offset) {
         switch (direction) {
@@ -100,6 +84,7 @@ void main() {
     gl_Position = view_projection_matrix * model_matrix * vec4(position, 1.0);
 
     position_frag = vec3(model_matrix * vec4(position, 1.0));
-    texture_coordinate_frag = get_tile_texture_coordinate(face_tile_index);
+    texture_coordinate_frag = texture_coordinates[gl_VertexID];
+    tile_index_frag = face_tile_index;
     normal_frag = normals[face_direction];
 }

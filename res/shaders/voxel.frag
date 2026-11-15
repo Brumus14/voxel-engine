@@ -2,16 +2,17 @@
 
 in vec3 position_frag;
 in vec2 texture_coordinate_frag;
+flat in uint tile_index_frag;
 in vec3 normal_frag;
 
 out vec4 frag_color_out;
 
 uniform vec3 camera_position;
-uniform sampler2D texture_sampler;
+uniform sampler2DArray texture_sampler;
 uniform float render_distance;
 
 void main() {
-    vec4 texture_colour = texture(texture_sampler, texture_coordinate_frag);
+    vec4 texture_colour = texture(texture_sampler, vec3(texture_coordinate_frag, tile_index_frag));
 
     // TODO: refactor this
     vec3 norm = normalize(normal_frag);

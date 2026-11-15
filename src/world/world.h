@@ -30,8 +30,6 @@ struct world {
     struct uniform_variable tilemap_tiles_height_uniform;
     struct uniform_variable tilemap_tile_width_uniform;
     struct uniform_variable tilemap_tile_height_uniform;
-    struct uniform_variable tilemap_margin_uniform;
-    struct uniform_variable tilemap_spacing_uniform;
 };
 
 void world_init(struct world *world);

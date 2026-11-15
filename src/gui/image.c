@@ -71,9 +71,9 @@ void gui_image_update(struct gui_image *gui_image) {
 
     for (int i = 0; i < 4; i++) {
         vertices[i][0] *=
-            gui_image->texture.size.x * rect->width * gui_image->scale.x;
+            gui_image->texture.width * rect->width * gui_image->scale.x;
         vertices[i][1] *=
-            gui_image->texture.size.y * rect->height * gui_image->scale.y;
+            gui_image->texture.height * rect->height * gui_image->scale.y;
 
         vertices[i][0] += gui_image->position.x;
         vertices[i][1] += gui_image->position.y;

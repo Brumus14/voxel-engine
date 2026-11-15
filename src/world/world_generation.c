@@ -35,7 +35,7 @@ world_generation_chunk_terrain(struct vec3i chunk_position, int seed) {
                seed, 0.005, 1, 2, 0.5);
     float *mountain_values = noise_generate_upscaled_2d(
         &mountain_noise, chunk_block_position.x, chunk_block_position.z,
-        CHUNK_SIZE_X, CHUNK_SIZE_Z, 1, 1);
+        CHUNK_SIZE_X, CHUNK_SIZE_Z, 4, 4);
 
     // struct noise height_noise;
     // noise_init(&height_noise, NOISE_TYPE_PERLIN, NOISE_FRACTAL_TYPE_FBM,
@@ -66,8 +66,7 @@ world_generation_chunk_terrain(struct vec3i chunk_position, int seed) {
                 mountain_values[z * CHUNK_SIZE_X + x] / 2 + 0.5;
 
             // float height_value =
-            // float height_value = mountain_noise_value * 256;
-            float height_value = 62;
+            float height_value = mountain_noise_value * 256;
             //     (pow(1000, mountain_noise_value) - 1) / (1000 - 1);
             // 1 - fabs(mountain_noise_value);
             // (exp(8 * mountain_noise_value) - 1) / (exp(8) - 1);
@@ -88,7 +87,7 @@ world_generation_chunk_terrain(struct vec3i chunk_position, int seed) {
                 } else if (position_y < height_value) {
                     type = BLOCK_TYPE_DIRT;
                 } else if (position_y == ceil(height_value)) {
-                    type = BLOCK_TYPE_CHECKERBOARD_2;
+                    type = BLOCK_TYPE_GRASS;
                 }
                 // }
 

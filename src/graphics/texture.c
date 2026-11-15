@@ -3,7 +3,7 @@
 #include "stb_image.h"
 #include "../util/gl.h"
 
-GLenum to_gl_filter(enum texture_filter filter) {
+static GLenum to_gl_filter(enum texture_filter filter) {
     switch (filter) {
     case TEXTURE_FILTER_LINEAR:
         return GL_LINEAR;
@@ -15,7 +15,7 @@ GLenum to_gl_filter(enum texture_filter filter) {
     }
 }
 
-GLenum to_gl_wrap(enum texture_wrap wrap) {
+static GLenum to_gl_wrap(enum texture_wrap wrap) {
     switch (wrap) {
     case TEXTURE_WRAP_BORDER:
         return GL_CLAMP_TO_BORDER;
@@ -27,8 +27,9 @@ GLenum to_gl_wrap(enum texture_wrap wrap) {
     }
 }
 
-GLenum to_gl_mipmap_filter(enum texture_filter filter,
-                           enum texture_mipmap_level_filter level_filter) {
+static GLenum
+to_gl_mipmap_filter(enum texture_filter filter,
+                    enum texture_mipmap_level_filter level_filter) {
     switch (filter) {
     case TEXTURE_FILTER_NEAREST:
         switch (level_filter) {
@@ -95,15 +96,13 @@ void texture_bind(struct texture *texture) {
     GL_CALL(glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MAG_FILTER, gl_filter));
     GL_CALL(glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_S, gl_wrap));
     GL_CALL(glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_T, gl_wrap));
-
-    // GL_CALL(glTexParameterf(GL_TEXTURE_2D, GL_TEXTURE_MAX_ANISOTROPY, 16.0));
 }
 
 void texture_load(struct texture *texture, char *path) {
     int channels;
 
     unsigned char *stb_texture =
-        stbi_load(path, &texture->size.x, &texture->size.y, &channels, 0);
+        stbi_load(path, &texture->width, &texture->height, &channels, 0);
 
     GLenum gl_format;
 
@@ -115,8 +114,8 @@ void texture_load(struct texture *texture, char *path) {
 
     texture_bind(texture);
 
-    GL_CALL(glTexImage2D(GL_TEXTURE_2D, 0, gl_format, texture->size.x,
-                         texture->size.y, 0, gl_format, GL_UNSIGNED_BYTE,
+    GL_CALL(glTexImage2D(GL_TEXTURE_2D, 0, gl_format, texture->width,
+                         texture->height, 0, gl_format, GL_UNSIGNED_BYTE,
                          stb_texture));
 
     if (texture->mipmap_enabled) {

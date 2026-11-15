@@ -23,7 +23,8 @@ struct texture {
     GLuint gl_id;
     enum texture_filter filter;
     enum texture_wrap wrap;
-    struct vec2i size;
+    int width;
+    int height;
     bool mipmap_enabled;
     enum texture_mipmap_level_filter mipmap_level_filter;
     bool mipmap_max_level_enabled;

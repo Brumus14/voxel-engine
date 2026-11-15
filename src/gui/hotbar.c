@@ -44,7 +44,7 @@ void hotbar_init(struct hotbar *hotbar, struct gui *gui) {
     hotbar->current_slot = 0;
 
     tilemap_init(&hotbar->item_tilemap, "res/textures/icons.png",
-                 TEXTURE_FILTER_NEAREST, 32, 32, 1, 2);
+                 TEXTURE_ARRAY_FILTER_NEAREST, false, 0.0, 32, 32);
 
     for (int i = 0; i < 9; i++) {
         hotbar->items[i] = ITEM_TYPE_EMPTY;

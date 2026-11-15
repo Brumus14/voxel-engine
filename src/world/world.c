@@ -41,13 +41,11 @@ void world_init(struct world *world) {
     dynamic_array_init(&world->unloaded_chunks, sizeof(struct vec3i));
 
     tilemap_init(&world->tilemap, "res/textures/atlas.png",
-                 TEXTURE_FILTER_NEAREST, 16, 16, 16, 32);
+                 TEXTURE_ARRAY_FILTER_NEAREST, true, 8.0, 16, 16);
 
     // MINECRAFT TEXTURES
     // tilemap_init(&world->tilemap, "res/textures/minecraft.png",
-    //              TEXTURE_FILTER_NEAREST, 16, 16, 0, 0);
-
-    tilemap_mipmap(&world->tilemap);
+    //              TEXTURE_ARRAY_FILTER_NEAREST, true, 8.0, 16, 16);
 
     world->seed = random_int();
 
@@ -60,49 +58,9 @@ void world_init(struct world *world) {
 
     shader_program_use(&world->shader_program);
 
-    // TODO: Abstract opengl calls
     uniform_variable_init(&world->chunk_position_uniform,
                           &world->shader_program, "chunk_position",
                           UNIFORM_VARIABLE_TYPE_FLOAT_3);
-    uniform_variable_init(&world->tilemap_width_uniform, &world->shader_program,
-                          "tilemap_width", UNIFORM_VARIABLE_TYPE_UINT_1);
-    uniform_variable_init(&world->tilemap_height_uniform,
-                          &world->shader_program, "tilemap_height",
-                          UNIFORM_VARIABLE_TYPE_UINT_1);
-    uniform_variable_init(&world->tilemap_tiles_width_uniform,
-                          &world->shader_program, "tilemap_tiles_width",
-                          UNIFORM_VARIABLE_TYPE_UINT_1);
-    uniform_variable_init(&world->tilemap_tiles_height_uniform,
-                          &world->shader_program, "tilemap_tiles_height",
-                          UNIFORM_VARIABLE_TYPE_UINT_1);
-    uniform_variable_init(&world->tilemap_tile_width_uniform,
-                          &world->shader_program, "tilemap_tile_width",
-                          UNIFORM_VARIABLE_TYPE_UINT_1);
-    uniform_variable_init(&world->tilemap_tile_height_uniform,
-                          &world->shader_program, "tilemap_tile_height",
-                          UNIFORM_VARIABLE_TYPE_UINT_1);
-    uniform_variable_init(&world->tilemap_margin_uniform,
-                          &world->shader_program, "tilemap_margin",
-                          UNIFORM_VARIABLE_TYPE_UINT_1);
-    uniform_variable_init(&world->tilemap_spacing_uniform,
-                          &world->shader_program, "tilemap_spacing",
-                          UNIFORM_VARIABLE_TYPE_UINT_1);
-
-    uniform_variable_set(&world->tilemap_width_uniform, &world->tilemap.width);
-    uniform_variable_set(&world->tilemap_height_uniform,
-                         &world->tilemap.height);
-    uniform_variable_set(&world->tilemap_tiles_width_uniform,
-                         &world->tilemap.tiles_width);
-    uniform_variable_set(&world->tilemap_tiles_height_uniform,
-                         &world->tilemap.tiles_height);
-    uniform_variable_set(&world->tilemap_tile_width_uniform,
-                         &world->tilemap.tile_width);
-    uniform_variable_set(&world->tilemap_tile_height_uniform,
-                         &world->tilemap.tile_height);
-    uniform_variable_set(&world->tilemap_margin_uniform,
-                         &world->tilemap.margin);
-    uniform_variable_set(&world->tilemap_spacing_uniform,
-                         &world->tilemap.spacing);
 }
 
 void world_destroy(struct world *world) {
