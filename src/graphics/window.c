@@ -99,8 +99,8 @@ void glfw_framebuffer_size_callback(GLFWwindow *glfw_window, int width,
                                 window_pointer->height);
 
     if (window_pointer->framebuffer_size_callback) {
-        window_pointer->framebuffer_size_callback(window_pointer, width,
-                                                  height);
+        window_pointer->framebuffer_size_callback(window_pointer, width, height,
+                                                  window_pointer->user_data);
     }
 }
 
@@ -113,7 +113,8 @@ void glfw_scroll_callback(GLFWwindow *glfw_window, double xoffset,
     window_pointer->mouse.scroll_offset.y += yoffset;
 
     if (window_pointer->scroll_callback) {
-        window_pointer->scroll_callback(window_pointer, xoffset, yoffset);
+        window_pointer->scroll_callback(window_pointer, xoffset, yoffset,
+                                        window_pointer->user_data);
     }
 }
 
@@ -202,17 +203,17 @@ void window_update_delta_time(struct window *window) {
 }
 
 void window_set_framebuffer_size_callback(struct window *window,
-                                          window_resize_callback function) {
+                                          window_resize_callback_fn function) {
     window->framebuffer_size_callback = function;
 }
 
-void window_set_cursor_pos_callback(struct window *window,
-                                    window_cursor_position_callback function) {
+void window_set_cursor_pos_callback(
+    struct window *window, window_cursor_position_callback_fn function) {
     window->cursor_pos_callback = function;
 }
 
 void window_set_scroll_callback(struct window *window,
-                                window_scroll_callback function) {
+                                window_scroll_callback_fn function) {
     window->scroll_callback = function;
 }
 

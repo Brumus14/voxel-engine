@@ -45,19 +45,6 @@ void chunk_update_buffers(struct chunk *chunk) {
     bo_bind(&chunk->ssbo);
     bo_upload(&chunk->ssbo, sizeof(struct face) * chunk->faces.element_count,
               chunk->faces.array, BO_USAGE_DYNAMIC_DRAW);
-
-    // unsigned long vbo_size = chunk->vertices.element_count * sizeof(float);
-    // unsigned long ibo_size =
-    //     chunk->indices.element_count * sizeof(unsigned int);
-    //
-    // vao_bind(&chunk->vao);
-    //
-    // bo_upload(&chunk->vbo, vbo_size, chunk->vertices.array,
-    //           BO_USAGE_STATIC_DRAW);
-    // bo_upload(&chunk->ibo, ibo_size, chunk->indices.array,
-    //           BO_USAGE_STATIC_DRAW);
-    //
-    // chunk->indices_count = chunk->indices.element_count;
 }
 
 void chunk_draw(struct chunk *chunk,

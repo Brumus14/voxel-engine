@@ -12,8 +12,19 @@
 #include "world/world_generation.h"
 #include "util/log.h"
 
-// REMMEMBER TO AUTO BIND IN FUNCTIONS THAT ITS REQUIRED
-// make arguments const
+// Remember to auto bind in functions that its required
+
+struct window_user_data {
+    struct camera *camera;
+    struct main_gui *main_gui;
+    struct pause_gui *pause_gui;
+};
+
+void window_resize_callback(struct window *window, int width, int height,
+                            void *user_data) {
+    struct window_user_data *data = user_data;
+    main_gui_resize_callback(data->main_gui);
+}
 
 int main() {
     float total = 0;
@@ -50,6 +61,11 @@ int main() {
 
     struct pause_gui pause_gui;
     pause_gui_init(&pause_gui, &window);
+
+    struct window_user_data window_user_data = {&camera, &main_gui, &pause_gui};
+    window.user_data = &window_user_data;
+
+    window_set_framebuffer_size_callback(&window, window_resize_callback);
 
     // 21474836.0
     // 2147483.0

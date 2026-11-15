@@ -44,15 +44,14 @@ world_generation_chunk_terrain(struct vec3i chunk_position, int seed) {
     // float *height_values = noise_generate_upscaled_2d(
     //     &height_noise, chunk_block_position.x, chunk_block_position.z,
     //     CHUNK_SIZE_X, CHUNK_SIZE_Z, 4, 4);
-    //
-    // struct noise cave_noise;
-    // noise_init(&cave_noise, NOISE_TYPE_OPENSIMPLEX2S,
-    // NOISE_FRACTAL_TYPE_NONE,
-    //            seed, 0.02, 4, 8, 0.05);
-    // float *cave_values = noise_generate_upscaled_3d(
-    //     &cave_noise, chunk_block_position.x, chunk_block_position.y,
-    //     chunk_block_position.z, CHUNK_SIZE_X, CHUNK_SIZE_Y, CHUNK_SIZE_Z, 4,
-    //     4, 4);
+
+    struct noise cave_noise;
+    noise_init(&cave_noise, NOISE_TYPE_OPENSIMPLEX2S, NOISE_FRACTAL_TYPE_NONE,
+               seed, 0.02, 4, 8, 0.05);
+    float *cave_values = noise_generate_upscaled_3d(
+        &cave_noise, chunk_block_position.x, chunk_block_position.y,
+        chunk_block_position.z, CHUNK_SIZE_X, CHUNK_SIZE_Y, CHUNK_SIZE_Z, 4, 4,
+        4);
 
     for (int z = 0; z < CHUNK_SIZE_Z; z++) {
         int position_z = chunk_block_position.z + z;
@@ -78,18 +77,18 @@ world_generation_chunk_terrain(struct vec3i chunk_position, int seed) {
 
                 enum block_type type = BLOCK_TYPE_EMPTY;
 
-                // if (cave_values[(z * CHUNK_SIZE_Y + y) * CHUNK_SIZE_X + x] >
-                //     0.3) {
-                //     type = BLOCK_TYPE_EMPTY;
-                // } else {
-                if (position_y < height_value - 8) {
-                    type = BLOCK_TYPE_STONE;
-                } else if (position_y < height_value) {
-                    type = BLOCK_TYPE_DIRT;
-                } else if (position_y == ceil(height_value)) {
-                    type = BLOCK_TYPE_GRASS;
+                if (cave_values[(z * CHUNK_SIZE_Y + y) * CHUNK_SIZE_X + x] >
+                    0.3) {
+                    type = BLOCK_TYPE_EMPTY;
+                } else {
+                    if (position_y < height_value - 8) {
+                        type = BLOCK_TYPE_STONE;
+                    } else if (position_y < height_value) {
+                        type = BLOCK_TYPE_DIRT;
+                    } else if (position_y == ceil(height_value)) {
+                        type = BLOCK_TYPE_GRASS;
+                    }
                 }
-                // }
 
                 blocks[block_index(x, y, z)] = type;
             }

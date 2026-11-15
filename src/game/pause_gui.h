@@ -10,8 +10,8 @@ struct pause_gui {
 };
 
 void pause_gui_init(struct pause_gui *gui, struct window *window);
+void pause_gui_destroy(struct pause_gui *gui);
 void pause_gui_update(struct pause_gui *gui);
 void pause_gui_draw(struct pause_gui *gui);
-void pause_gui_destroy(struct pause_gui *gui);
 
 #endif

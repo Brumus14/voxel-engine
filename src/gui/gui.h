@@ -9,6 +9,7 @@ struct gui {
     struct gui_element *elements;
     int element_count;
     struct window *window;
+
     struct shader_program shader_program;
     // Shouldn't this be perspective?
     struct uniform_variable orthographic_matrix_uniform;

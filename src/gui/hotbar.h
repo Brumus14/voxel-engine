@@ -23,6 +23,6 @@ enum item_type hotbar_get_current_item(struct hotbar *hotbar);
 void hotbar_set_item(struct hotbar *hotbar, int slot, enum item_type item);
 void hotbar_update(struct hotbar *hotbar, struct keyboard *keyboard,
                    struct mouse *mouse);
-// void hotbar_update_gui(struct hotbar *hotbar);
+void hotbar_resize_callback(struct hotbar *hotbar);
 
 #endif

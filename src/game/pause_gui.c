@@ -16,6 +16,11 @@ void pause_gui_init(struct pause_gui *gui, struct window *window) {
     // gui_add_image(&gui->gui, &gui->fade);
 }
 
+void pause_gui_destroy(struct pause_gui *gui) {
+    gui_image_destroy(&gui->crosshair);
+    // gui_image_destroy(&gui->fade);
+}
+
 void pause_gui_update(struct pause_gui *gui) {
     gui_image_set_position(&gui->crosshair,
                            (struct vec2d){(double)gui->gui.window->width / 2,
@@ -27,9 +32,4 @@ void pause_gui_update(struct pause_gui *gui) {
 
 void pause_gui_draw(struct pause_gui *gui) {
     gui_draw(&gui->gui);
-}
-
-void pause_gui_destroy(struct pause_gui *gui) {
-    gui_image_destroy(&gui->crosshair);
-    // gui_image_destroy(&gui->fade);
 }

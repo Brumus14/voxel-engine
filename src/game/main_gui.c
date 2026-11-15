@@ -1,5 +1,13 @@
 #include "main_gui.h"
 
+void main_gui_resize_callback(struct main_gui *gui) {
+    hotbar_resize_callback(&gui->hotbar);
+
+    gui_image_set_position(&gui->crosshair,
+                           (struct vec2d){(double)gui->gui.window->width / 2,
+                                          (double)gui->gui.window->height / 2});
+}
+
 void main_gui_init(struct main_gui *gui, struct window *window) {
     gui_init(&gui->gui, window);
 
@@ -20,23 +28,16 @@ void main_gui_init(struct main_gui *gui, struct window *window) {
     hotbar_set_item(&gui->hotbar, 6, ITEM_TYPE_LEAF_BLOCK);
 }
 
-void main_gui_update(struct main_gui *gui) {
-    gui_image_set_position(
-        &gui->crosshair,
-        (struct vec2d){
-            (double)gui->gui.window->width / 2,
-            (double)gui->gui.window->height /
-                2}); // TODO: only run when struct window size changed
+void main_gui_destroy(struct main_gui *gui) {
+    gui_image_destroy(&gui->crosshair);
+    hotbar_destroy(&gui->hotbar);
+}
 
+void main_gui_update(struct main_gui *gui) {
     hotbar_update(&gui->hotbar, &gui->gui.window->keyboard,
                   &gui->gui.window->mouse);
 }
 
 void main_gui_draw(struct main_gui *gui) {
     gui_draw(&gui->gui);
-}
-
-void main_gui_destroy(struct main_gui *gui) {
-    gui_image_destroy(&gui->crosshair);
-    hotbar_destroy(&gui->hotbar);
 }

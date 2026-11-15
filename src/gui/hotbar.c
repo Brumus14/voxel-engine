@@ -96,7 +96,6 @@ void hotbar_set_item(struct hotbar *hotbar, int slot, enum item_type item) {
 void hotbar_update(struct hotbar *hotbar, struct keyboard *keyboard,
                    struct mouse *mouse) {
     bool hotbar_changed = false;
-    hotbar_changed = true; // TODO: this is bad
 
     if (mouse->scroll_offset.y < -0.5) {
         hotbar->current_slot++;
@@ -156,6 +155,11 @@ void hotbar_update(struct hotbar *hotbar, struct keyboard *keyboard,
 
     if (hotbar_changed) {
         hotbar->current_slot %= 9;
+
         update_gui(hotbar);
     }
+}
+
+void hotbar_resize_callback(struct hotbar *hotbar) {
+    update_gui(hotbar);
 }
