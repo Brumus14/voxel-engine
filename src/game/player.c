@@ -415,17 +415,17 @@ bool chunk_in_render_distance(struct vec3i player_chunk_position,
     // return false;
 }
 
-static inline void
-player_manage_chunks_chunk(struct vec3i player_chunk_position,
-                           struct world *world, struct chunk *chunk) {
-    if (atomic_load(&chunk->unloaded) || chunk->type != CHUNK_TYPE_FULL) {
-        return;
-    }
-
-    if (!chunk_in_render_distance(player_chunk_position, chunk->position)) {
-        world_unload_chunk(world, chunk->position);
-    }
-}
+// static inline void
+// player_manage_chunks_chunk(struct vec3i player_chunk_position,
+//                            struct world *world, struct chunk *chunk) {
+//     if (atomic_load(&chunk->unloaded) || chunk->type != CHUNK_TYPE_FULL) {
+//         return;
+//     }
+//
+//     if (!chunk_in_render_distance(player_chunk_position, chunk->position)) {
+//         world_unload_chunk(world, chunk->position);
+//     }
+// }
 
 void player_manage_chunks(struct player *player, struct world *world) {
     struct vec3i player_chunk_position = {
@@ -434,19 +434,9 @@ void player_manage_chunks(struct player *player, struct world *world) {
         floor(player->position.z / CHUNK_SIZE_Z),
     };
 
-    // Lots of unsafe chunk loops
-
-    unsigned int i = 0;
-    struct hash_map_node *node = NULL;
-
-    while (hash_map_iterate(&world->chunks, &i, &node)) {
-        player_manage_chunks_chunk(player_chunk_position, world, node->value);
-    }
-
     for (int z = -RENDER_DISTANCE; z <= RENDER_DISTANCE; z++) {
         for (int y = -RENDER_DISTANCE; y <= RENDER_DISTANCE; y++) {
             for (int x = -RENDER_DISTANCE; x <= RENDER_DISTANCE; x++) {
-                // Sphere chunk loading
                 struct vec3i chunk_position = (struct vec3i){
                     player_chunk_position.x + x, player_chunk_position.y + y,
                     player_chunk_position.z + z};

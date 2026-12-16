@@ -6,10 +6,8 @@ Make private functions static
     Low render distance (1,2) causes flashing on chunk modificiation
 Better window callback system such as for updating gui on resize
     Stop polling chunks and use queues instead
-    Upscale noise so have to sample less
     When world load chunk add to queue and load x per update to avoid fps spike
 Player manage chunks causes lagging
-    Anti-aliasing causes gaps, voxel coordinates aren't exactly equal
 Framerate drops when loading new chunks
 Moving fast causes clipping into blocks
 Better textures
@@ -34,7 +32,6 @@ Maybe optimise thread pool queue for SPMC
 Improve meshing like greedy meshing
 Better lighting
 Blocks orient correctly when placed
-Maybe when modifying chunk don't re-mesh entire chunk just modified part
 When moving fast lots of chunks are scheduled even if they're now out of render distance
 Maybe rework chunk iteration as lots of argument parsing, maybe just access internal hash map
 Maybe rework worker as lots of argument parsing

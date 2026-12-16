@@ -12,6 +12,9 @@
 void *worker_generate_chunk_terrain(void *arg) {
     struct worker_generate_chunk_terrain_args *args = arg;
     struct chunk *chunk = args->chunk;
+    struct queue *chunks_terrain_generated = args->chunks_terrain_generated;
+    struct mutex *chunks_terrain_generated_mutex =
+        args->chunks_terrain_generated_mutex;
     int seed = args->seed;
 
     if (atomic_load(&chunk->unloaded)) {
@@ -32,18 +35,28 @@ void *worker_generate_chunk_terrain(void *arg) {
         atomic_exchange(&chunk->blocks, new_blocks);
     free(old_blocks);
 
-    WORLD_LOG(printf("Generated terrain %d, %d, %d\n", chunk->position.x,
-                     chunk->position.y, chunk->position.z););
+    WORLD_LOG({
+        printf("Generated terrain ");
+        vec3i_print(chunk->position);
+        putchar('\n');
+    });
 
     atomic_store(&chunk->blocks_state, CHUNK_BLOCKS_STATE_GENERATED);
 
-    atomic_fetch_sub(&chunk->ref_count, 1);
+    mutex_lock(chunks_terrain_generated_mutex);
+    queue_enqueue(chunks_terrain_generated, &chunk->position);
+    mutex_unlock(chunks_terrain_generated_mutex);
+
+    // atomic_fetch_sub(&chunk->ref_count, 1);
     return NULL;
 }
 
 void *worker_generate_chunk_mesh(void *arg) {
     struct worker_generate_chunk_mesh_args *args = arg;
     struct chunk *chunk = args->chunk;
+    struct queue *chunks_mesh_generated = args->chunks_mesh_generated;
+    struct mutex *chunks_mesh_generated_mutex =
+        args->chunks_mesh_generated_mutex;
     struct world *world = args->world;
     struct chunk **neighbors = args->neighbors;
 
@@ -58,15 +71,15 @@ void *worker_generate_chunk_mesh(void *arg) {
         return NULL;
     }
 
-    WORLD_LOG(printf("Generating mesh for %d, %d, %d\n", chunk->position.x,
-                     chunk->position.y, chunk->position.z))
-
     atomic_store(&chunk->mesh_state, CHUNK_MESH_STATE_GENERATING);
 
     chunk_generate_mesh(chunk, neighbors);
 
-    WORLD_LOG(printf("Generated mesh for %d, %d, %d\n", chunk->position.x,
-                     chunk->position.y, chunk->position.z))
+    WORLD_LOG({
+        printf("Generated mesh ");
+        vec3i_print(chunk->position);
+        putchar('\n');
+    });
 
     atomic_store(&chunk->mesh_state, CHUNK_MESH_STATE_GENERATED);
     atomic_store(&chunk->buffers_stale, true);
@@ -77,6 +90,10 @@ void *worker_generate_chunk_mesh(void *arg) {
         }
     }
 
-    atomic_fetch_sub(&chunk->ref_count, 1);
+    mutex_lock(chunks_mesh_generated_mutex);
+    queue_enqueue(chunks_mesh_generated, &chunk->position);
+    mutex_unlock(chunks_mesh_generated_mutex);
+
+    // atomic_fetch_sub(&chunk->ref_count, 1);
     return NULL;
 }

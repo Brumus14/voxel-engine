@@ -4,12 +4,12 @@
 #include "../math/vec3.h"
 
 enum direction {
-    DIRECTION_LEFT = 0,
-    DIRECTION_RIGHT,
-    DIRECTION_BOTTOM,
-    DIRECTION_TOP,
-    DIRECTION_BACK,
-    DIRECTION_FRONT,
+    DIRECTION_NEG_X = 0,
+    DIRECTION_POS_X,
+    DIRECTION_NEG_Y,
+    DIRECTION_POS_Y,
+    DIRECTION_NEG_Z,
+    DIRECTION_POS_Z,
 };
 
 // clang-format off

@@ -53,6 +53,9 @@ target_link_libraries(voxel_engine PRIVATE
     glad
 )
 
+target_compile_options(voxel_engine PRIVATE -fsanitize=address)
+target_link_options(voxel_engine PRIVATE -fsanitize=address)
+
 if(MSVC)
     target_compile_options(voxel_engine PRIVATE /experimental:c11atomics)
 endif()

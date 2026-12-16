@@ -6,17 +6,17 @@
 
 extern struct mutex log_mutex;
 
-#define WORLD_LOGGING 0
+#define WORLD_LOGGING 1
 #define GL_LOGGING 0
 
 #if WORLD_LOGGING == 1
 
-#define WORLD_LOG(s)                     \
-    if (WORLD_LOGGING) {                 \
-        mutex_lock(&log_mutex);          \
-        printf("WORLD: ");               \
-        s;                               \
-        mutex_unlock(&log_mutex);        \
+#define WORLD_LOG(s)              \
+    if (WORLD_LOGGING) {          \
+        mutex_lock(&log_mutex);   \
+        printf("WORLD: ");        \
+        s;                        \
+        mutex_unlock(&log_mutex); \
     }
 
 #else

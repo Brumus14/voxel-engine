@@ -3,6 +3,7 @@
 
 #include "../data_structures/hash_map.h"
 #include "../data_structures/dynamic_array.h"
+#include "../data_structures/queue.h"
 #include "../util/thread_pool.h"
 #include "../math/vec3.h"
 #include "../graphics/tilemap.h"
@@ -14,6 +15,12 @@
 
 struct world {
     struct hash_map chunks;
+    // TODO: Use dynamic array instead?
+    struct queue chunks_terrain_generated;
+    struct mutex chunks_terrain_generated_mutex;
+    struct queue chunks_mesh_needed;
+    struct queue chunks_mesh_generated;
+    struct mutex chunks_mesh_generated_mutex;
     // Rename to chunks to remove
     struct dynamic_array unloaded_chunks;
     struct tilemap tilemap;

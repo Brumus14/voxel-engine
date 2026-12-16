@@ -54,7 +54,6 @@ void chunk_draw(struct chunk *chunk,
     }
 
     vao_bind(&chunk->vao);
-
     bo_bind_base(&chunk->ssbo, 0);
 
     float chunk_position[3] = {chunk->position.x * CHUNK_SIZE_X,
@@ -76,9 +75,9 @@ bool is_block_face_active(struct chunk *chunk, struct chunk **neighbors,
             return !block_is_solid(chunk_get_block(
                 chunk, (struct vec3i){position.x - 1, position.y, position.z}));
         } else {
-            return !neighbors[DIRECTION_LEFT] ||
+            return !neighbors[DIRECTION_NEG_X] ||
                    !block_is_solid(
-                       chunk_get_block(neighbors[DIRECTION_LEFT],
+                       chunk_get_block(neighbors[DIRECTION_NEG_X],
                                        (struct vec3i){CHUNK_SIZE_X - 1,
                                                       position.y, position.z}));
         }
@@ -87,9 +86,9 @@ bool is_block_face_active(struct chunk *chunk, struct chunk **neighbors,
             return !block_is_solid(chunk_get_block(
                 chunk, (struct vec3i){position.x + 1, position.y, position.z}));
         } else {
-            return !neighbors[DIRECTION_RIGHT] ||
+            return !neighbors[DIRECTION_POS_X] ||
                    !block_is_solid(chunk_get_block(
-                       neighbors[DIRECTION_RIGHT],
+                       neighbors[DIRECTION_POS_X],
                        (struct vec3i){0, position.y, position.z}));
         }
     case BLOCK_FACE_BOTTOM:
@@ -97,9 +96,9 @@ bool is_block_face_active(struct chunk *chunk, struct chunk **neighbors,
             return !block_is_solid(chunk_get_block(
                 chunk, (struct vec3i){position.x, position.y - 1, position.z}));
         } else {
-            return !neighbors[DIRECTION_BOTTOM] ||
+            return !neighbors[DIRECTION_NEG_Y] ||
                    !block_is_solid(chunk_get_block(
-                       neighbors[DIRECTION_BOTTOM],
+                       neighbors[DIRECTION_NEG_Y],
                        (struct vec3i){position.x, CHUNK_SIZE_Y - 1,
                                       position.z}));
         }
@@ -108,9 +107,9 @@ bool is_block_face_active(struct chunk *chunk, struct chunk **neighbors,
             return !block_is_solid(chunk_get_block(
                 chunk, (struct vec3i){position.x, position.y + 1, position.z}));
         } else {
-            return !neighbors[DIRECTION_TOP] ||
+            return !neighbors[DIRECTION_POS_Y] ||
                    !block_is_solid(chunk_get_block(
-                       neighbors[DIRECTION_TOP],
+                       neighbors[DIRECTION_POS_Y],
                        (struct vec3i){position.x, 0, position.z}));
         }
     case BLOCK_FACE_BACK:
@@ -118,9 +117,9 @@ bool is_block_face_active(struct chunk *chunk, struct chunk **neighbors,
             return !block_is_solid(chunk_get_block(
                 chunk, (struct vec3i){position.x, position.y, position.z - 1}));
         } else {
-            return !neighbors[DIRECTION_BACK] ||
+            return !neighbors[DIRECTION_NEG_Z] ||
                    !block_is_solid(
-                       chunk_get_block(neighbors[DIRECTION_BACK],
+                       chunk_get_block(neighbors[DIRECTION_NEG_Z],
                                        (struct vec3i){position.x, position.y,
                                                       CHUNK_SIZE_Z - 1}));
         }
@@ -129,9 +128,9 @@ bool is_block_face_active(struct chunk *chunk, struct chunk **neighbors,
             return !block_is_solid(chunk_get_block(
                 chunk, (struct vec3i){position.x, position.y, position.z + 1}));
         } else {
-            return !neighbors[DIRECTION_FRONT] ||
+            return !neighbors[DIRECTION_POS_Z] ||
                    !block_is_solid(chunk_get_block(
-                       neighbors[DIRECTION_FRONT],
+                       neighbors[DIRECTION_POS_Z],
                        (struct vec3i){position.x, position.y, 0}));
         }
     }
@@ -197,6 +196,4 @@ void chunk_set_block(struct chunk *chunk, struct vec3i position,
                      position.y * CHUNK_SIZE_X +
                      position.z * CHUNK_SIZE_X * CHUNK_SIZE_Y,
                  type);
-
-    atomic_store(&chunk->mesh_state, CHUNK_MESH_STATE_NEEDED);
 }
