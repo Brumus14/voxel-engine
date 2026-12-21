@@ -12,7 +12,8 @@
 void *worker_generate_chunk_terrain(void *arg) {
     struct worker_generate_chunk_terrain_args *args = arg;
     struct chunk *chunk = args->chunk;
-    struct queue *chunks_terrain_generated = args->chunks_terrain_generated;
+    struct dynamic_array *chunks_terrain_generated =
+        args->chunks_terrain_generated;
     struct mutex *chunks_terrain_generated_mutex =
         args->chunks_terrain_generated_mutex;
     int seed = args->seed;
@@ -44,7 +45,7 @@ void *worker_generate_chunk_terrain(void *arg) {
     atomic_store(&chunk->blocks_state, CHUNK_BLOCKS_STATE_GENERATED);
 
     mutex_lock(chunks_terrain_generated_mutex);
-    queue_enqueue(chunks_terrain_generated, &chunk->position);
+    dynamic_array_insert_end(chunks_terrain_generated, &chunk->position);
     mutex_unlock(chunks_terrain_generated_mutex);
 
     // atomic_fetch_sub(&chunk->ref_count, 1);
@@ -54,10 +55,9 @@ void *worker_generate_chunk_terrain(void *arg) {
 void *worker_generate_chunk_mesh(void *arg) {
     struct worker_generate_chunk_mesh_args *args = arg;
     struct chunk *chunk = args->chunk;
-    struct queue *chunks_mesh_generated = args->chunks_mesh_generated;
+    struct dynamic_array *chunks_mesh_generated = args->chunks_mesh_generated;
     struct mutex *chunks_mesh_generated_mutex =
         args->chunks_mesh_generated_mutex;
-    struct world *world = args->world;
     struct chunk **neighbors = args->neighbors;
 
     if (atomic_load(&chunk->unloaded)) {
@@ -91,7 +91,7 @@ void *worker_generate_chunk_mesh(void *arg) {
     }
 
     mutex_lock(chunks_mesh_generated_mutex);
-    queue_enqueue(chunks_mesh_generated, &chunk->position);
+    dynamic_array_insert_end(chunks_mesh_generated, &chunk->position);
     mutex_unlock(chunks_mesh_generated_mutex);
 
     // atomic_fetch_sub(&chunk->ref_count, 1);

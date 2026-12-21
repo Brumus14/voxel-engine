@@ -6,7 +6,7 @@
 
 extern struct mutex log_mutex;
 
-#define WORLD_LOGGING 1
+#define WORLD_LOGGING 0
 #define GL_LOGGING 0
 
 #if WORLD_LOGGING == 1

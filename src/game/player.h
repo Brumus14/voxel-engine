@@ -25,7 +25,7 @@
 
 #define JUMP_COOLDOWN 0.4
 
-#define RENDER_DISTANCE 0
+#define RENDER_DISTANCE 8
 
 #define COLLISION_BOX_X 0.6
 #define COLLISION_BOX_Y 1.8

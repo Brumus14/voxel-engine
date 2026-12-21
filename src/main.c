@@ -27,15 +27,15 @@ void window_resize_callback(struct window *window, int width, int height,
 }
 
 int main() {
-    float total = 0;
-    struct stopwatch sw;
-    for (int i = 0; i < 100; i++) {
-        stopwatch_start(&sw);
-        world_generation_chunk_terrain((struct vec3i){i, 0, -i}, 0);
-        stopwatch_end(&sw);
-        total += stopwatch_time(&sw);
-    }
-    printf("%f\n", total / 100);
+    // float total = 0;
+    // struct stopwatch sw;
+    // for (int i = 0; i < 100; i++) {
+    //     stopwatch_start(&sw);
+    //     world_generation_chunk_terrain((struct vec3i){i, 0, -i}, 0);
+    //     stopwatch_end(&sw);
+    //     total += stopwatch_time(&sw);
+    // }
+    // printf("%f\n", total / 100);
 
     log_init();
 
@@ -70,10 +70,10 @@ int main() {
     // 21474836.0
     // 2147483.0
     struct player player;
-    // player_init(&player, (struct vec3d){8.0, 128.0, 8.0}, VEC3D_ZERO, 0.05,
-    //             &camera);
-    player_init(&player, (struct vec3d){8.0, 8.0, 8.0}, VEC3D_ZERO, 0.05,
+    player_init(&player, (struct vec3d){8.0, 128.0, 8.0}, VEC3D_ZERO, 0.05,
                 &camera);
+    // player_init(&player, (struct vec3d){8.0, 8.0, 8.0}, VEC3D_ZERO, 0.05,
+    //             &camera);
 
     while (!window_should_close(&window)) {
         renderer_clear_buffers();
@@ -131,6 +131,7 @@ int main() {
 
         window_swap_buffers(&window);
     }
+    printf("CLOSING\n");
 
     main_gui_destroy(&main_gui);
     world_destroy(&world);

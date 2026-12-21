@@ -16,11 +16,14 @@
 struct world {
     struct hash_map chunks;
     // TODO: Use dynamic array instead?
-    struct queue chunks_terrain_generated;
+    struct dynamic_array chunks_terrain_generated;
     struct mutex chunks_terrain_generated_mutex;
-    struct queue chunks_mesh_needed;
-    struct queue chunks_mesh_generated;
+    struct dynamic_array chunks_mesh_needed;
+    struct dynamic_array chunks_mesh_generated;
     struct mutex chunks_mesh_generated_mutex;
+    struct dynamic_array chunks_to_draw;
+    struct dynamic_array chunks_invalid_neighbors;
+    struct dynamic_array chunks_buffers_needed;
     // Rename to chunks to remove
     struct dynamic_array unloaded_chunks;
     struct tilemap tilemap;

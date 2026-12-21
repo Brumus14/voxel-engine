@@ -37,15 +37,18 @@ void world_init(struct world *world) {
                   sizeof(struct chunk), chunks_hash_function,
                   chunks_key_compare_function);
 
-    queue_init(&world->chunks_terrain_generated, sizeof(struct vec3i));
+    // TODO: Is it possible to be storing struct chunk * instead?
+    dynamic_array_init(&world->chunks_terrain_generated, sizeof(struct vec3i));
     mutex_init(&world->chunks_terrain_generated_mutex);
 
-    queue_init(&world->chunks_mesh_needed, sizeof(struct vec3i));
+    dynamic_array_init(&world->chunks_mesh_needed, sizeof(struct vec3i));
 
-    queue_init(&world->chunks_mesh_generated, sizeof(struct vec3i));
+    dynamic_array_init(&world->chunks_mesh_generated, sizeof(struct vec3i));
     mutex_init(&world->chunks_mesh_generated_mutex);
 
-    // Use vec3i pointer instead?
+    dynamic_array_init(&world->chunks_to_draw, sizeof(struct vec3i));
+    dynamic_array_init(&world->chunks_invalid_neighbors, sizeof(struct vec3i));
+    dynamic_array_init(&world->chunks_buffers_needed, sizeof(struct vec3i));
     dynamic_array_init(&world->unloaded_chunks, sizeof(struct vec3i));
 
     tilemap_init(&world->tilemap, "res/textures/atlas.png",
@@ -77,9 +80,9 @@ void world_destroy(struct world *world) {
     tilemap_destroy(&world->tilemap);
     dynamic_array_destroy(&world->unloaded_chunks);
     hash_map_destroy(&world->chunks);
-    queue_destroy(&world->chunks_terrain_generated);
+    dynamic_array_destroy(&world->chunks_terrain_generated);
     mutex_destroy(&world->chunks_terrain_generated_mutex);
-    queue_destroy(&world->chunks_mesh_needed);
+    dynamic_array_destroy(&world->chunks_mesh_needed);
 }
 
 void load_chunk(struct world *world, struct vec3i position,
@@ -101,8 +104,8 @@ void load_chunk(struct world *world, struct vec3i position,
                     CHUNK_MESH_STATE_UNGENERATED) {
                 atomic_store(&loaded_chunk->mesh_state,
                              CHUNK_MESH_STATE_NEEDED);
-                queue_enqueue(&world->chunks_mesh_needed,
-                              &loaded_chunk->position);
+                dynamic_array_insert_end(&world->chunks_mesh_needed,
+                                         &loaded_chunk->position);
             }
 
             if (type == CHUNK_TYPE_FULL) {
@@ -147,7 +150,7 @@ void load_chunk(struct world *world, struct vec3i position,
 
     atomic_fetch_add(&chunk->ref_count, 1);
     // TODO: Change to distance of chunk from player
-    float priority = sqrtf(0);
+    float priority = 0;
     thread_pool_schedule(&world->workers, worker_generate_chunk_terrain, args,
                          priority);
 
@@ -235,8 +238,8 @@ bool get_chunk_neighbors(struct world *world, struct vec3i position,
     return true;
 }
 
-static inline void world_update_chunk(struct world *world, struct chunk *chunk,
-                                      struct vec3d player_position) {
+static inline void update_chunk(struct world *world, struct chunk *chunk,
+                                struct vec3d player_position) {
     if (atomic_load(&chunk->unloaded)) {
         if (atomic_load(&chunk->ref_count) == 0) {
             dynamic_array_insert_end(&world->unloaded_chunks, &chunk->position);
@@ -263,26 +266,31 @@ static inline void world_update_chunk(struct world *world, struct chunk *chunk,
 // Merge update and draw so not multiple iterations
 // It seems really inefficient to iterate over all chunks?
 void world_update(struct world *world, struct vec3d player_position) {
-    struct chunk *chunk;
-
     mutex_lock(&world->chunks_terrain_generated_mutex);
 
-    while ((chunk = queue_dequeue(&world->chunks_terrain_generated))) {
+    for (int i = 0; i < world->chunks_terrain_generated.element_count; i++) {
+        struct vec3i *chunk_position =
+            dynamic_array_get(&world->chunks_terrain_generated, i);
+        struct chunk *chunk = hash_map_get(&world->chunks, chunk_position);
+
         if (chunk->type == CHUNK_TYPE_FULL &&
             atomic_load(&chunk->mesh_state) == CHUNK_MESH_STATE_UNGENERATED) {
             atomic_store(&chunk->mesh_state, CHUNK_MESH_STATE_NEEDED);
-            queue_enqueue(&world->chunks_mesh_needed, &chunk->position);
+            dynamic_array_insert_end(&world->chunks_mesh_needed,
+                                     &chunk->position);
         } else {
             atomic_fetch_sub(&chunk->ref_count, 1);
         }
     }
 
+    dynamic_array_clear(&world->chunks_terrain_generated);
     mutex_unlock(&world->chunks_terrain_generated_mutex);
 
-    struct dynamic_array chunks_invalid_neighbors;
-    dynamic_array_init(&chunks_invalid_neighbors, sizeof(struct chunk *));
+    for (int i = 0; i < world->chunks_mesh_needed.element_count; i++) {
+        struct vec3i *chunk_position =
+            dynamic_array_get(&world->chunks_mesh_needed, i);
+        struct chunk *chunk = hash_map_get(&world->chunks, chunk_position);
 
-    while ((chunk = queue_dequeue(&world->chunks_mesh_needed))) {
         struct vec3i chunk_block_position = vec3i_product(
             chunk->position,
             (struct vec3i){CHUNK_SIZE_X, CHUNK_SIZE_Y, CHUNK_SIZE_Z});
@@ -292,7 +300,8 @@ void world_update(struct world *world, struct vec3d player_position) {
             get_chunk_neighbors(world, chunk->position, neighbors);
 
         if (!neighbors_valid) {
-            dynamic_array_insert_end(&chunks_invalid_neighbors, &chunk);
+            dynamic_array_insert_end(&world->chunks_invalid_neighbors,
+                                     &chunk->position);
         } else {
             struct worker_generate_chunk_mesh_args *args =
                 malloc(sizeof(struct worker_generate_chunk_mesh_args));
@@ -300,7 +309,6 @@ void world_update(struct world *world, struct vec3d player_position) {
             args->chunks_mesh_generated = &world->chunks_mesh_generated;
             args->chunks_mesh_generated_mutex =
                 &world->chunks_mesh_generated_mutex;
-            args->world = world;
             memcpy(args->neighbors, neighbors, sizeof(struct chunk *) * 6);
 
             for (int i = 0; i < 6; i++) {
@@ -309,9 +317,9 @@ void world_update(struct world *world, struct vec3d player_position) {
 
             atomic_fetch_add(&chunk->ref_count, 1);
             float priority =
-                sqrtf(pow(chunk_block_position.x - player_position.x, 2) +
-                      pow(chunk_block_position.y - player_position.y, 2) +
-                      pow(chunk_block_position.z - player_position.z, 2));
+                pow(chunk_block_position.x - player_position.x, 2) +
+                pow(chunk_block_position.y - player_position.y, 2) +
+                pow(chunk_block_position.z - player_position.z, 2);
             thread_pool_schedule(&world->workers, worker_generate_chunk_mesh,
                                  args, priority);
 
@@ -323,115 +331,41 @@ void world_update(struct world *world, struct vec3d player_position) {
         }
     }
 
-    for (int i = 0; i < chunks_invalid_neighbors.element_count; i++) {
-        struct chunk *chunk = dynamic_array_get(&chunks_invalid_neighbors, i);
-        queue_enqueue(&world->chunks_mesh_needed, &chunk->position);
+    dynamic_array_clear(&world->chunks_mesh_needed);
+
+    for (int i = 0; i < world->chunks_invalid_neighbors.element_count; i++) {
+        struct vec3i *chunk_position =
+            dynamic_array_get(&world->chunks_invalid_neighbors, i);
+        struct chunk *chunk = hash_map_get(&world->chunks, chunk_position);
+        dynamic_array_insert_end(&world->chunks_mesh_needed, &chunk->position);
     }
 
-    // dynamic_array_clear(&world->unloaded_chunks);
-    //
-    // struct chunk *chunk;
-    //
-    // mutex_lock(&world->chunks_terrain_generated_mutex);
-    //
-    // while ((chunk = queue_dequeue(&world->chunks_terrain_generated))) {
-    //     if (chunk->type == CHUNK_TYPE_FULL) {
-    //         atomic_store(&chunk->mesh_state, CHUNK_MESH_STATE_NEEDED);
-    //         queue_enqueue(&world->chunks_mesh_needed, chunk);
-    //
-    //         WORLD_LOG({
-    //             printf("Queued mesh ");
-    //             vec3i_print(chunk->position);
-    //             putchar('\n');
-    //         });
-    //     }
-    // }
-    //
-    // mutex_unlock(&world->chunks_terrain_generated_mutex);
-    //
-    // struct dynamic_array chunks_invalid_neighbors;
-    // // TODO: Store chunk position instead? Or at least in other areas
-    // dynamic_array_init(&chunks_invalid_neighbors, sizeof(struct chunk
-    // *));
-    //
-    // while ((chunk = queue_dequeue(&world->chunks_mesh_needed))) {
-    //     struct vec3i chunk_block_position = vec3i_product(
-    //         chunk->position,
-    //         (struct vec3i){CHUNK_SIZE_X, CHUNK_SIZE_Y, CHUNK_SIZE_Z});
-    //
-    //     struct chunk *neighbors[6] = {NULL, NULL, NULL, NULL, NULL,
-    //     NULL}; bool neighbors_valid =
-    //         get_chunk_neighbors(world, chunk->position, neighbors);
-    //
-    //     if (!neighbors_valid) {
-    //         atomic_store(&chunk->mesh_state, CHUNK_MESH_STATE_NEEDED);
-    //         dynamic_array_insert_end(&chunks_invalid_neighbors, &chunk);
-    //     } else {
-    //         struct worker_generate_chunk_mesh_args *args =
-    //             malloc(sizeof(struct worker_generate_chunk_mesh_args));
-    //         args->chunk = chunk;
-    //         args->world = world;
-    //         memcpy(args->neighbors, neighbors, sizeof(struct chunk *) *
-    //         6);
-    //
-    //         for (int i = 0; i < 6; i++) {
-    //             if (neighbors[i]) {
-    //                 atomic_fetch_add(&neighbors[i]->ref_count, 1);
-    //             }
-    //         }
-    //
-    //         atomic_fetch_add(&chunk->ref_count, 1);
-    //         float priority =
-    //             sqrtf(pow(chunk_block_position.x - player_position.x, 2)
-    //             +
-    //                   pow(chunk_block_position.y - player_position.y, 2)
-    //                   + pow(chunk_block_position.z - player_position.z,
-    //                   2));
-    //         thread_pool_schedule(&world->workers,
-    //         worker_generate_chunk_mesh,
-    //                              args, priority);
-    //
-    //         WORLD_LOG({
-    //             printf("Scheduled mesh task ");
-    //             vec3i_print(chunk->position);
-    //             putchar('\n');
-    //         });
-    //     }
-    // }
-    //
-    // for (int i = 0; i < chunks_invalid_neighbors.element_count; i++) {
-    //     struct chunk *chunk =
-    //     dynamic_array_get(&chunks_invalid_neighbors, i); if
-    //     (chunk->mesh_state == CHUNK_MESH_STATE_NEEDED) {
-    //         queue_enqueue(&world->chunks_mesh_needed, chunk);
-    //     }
-    // }
-    //
-    // dynamic_array_destroy(&chunks_invalid_neighbors);
-    //
-    // // unsigned int i = 0;
-    // // struct hash_map_node *node = NULL;
-    // //
-    // // while (hash_map_iterate(&world->chunks, &i, &node)) {
-    // //     world_update_chunk(world, node->value, player_position);
-    // // }
-    //
-    // for (unsigned long i = 0; i < world->unloaded_chunks.element_count;
-    // i++)
-    // {
-    //     struct vec3i *position =
-    //     dynamic_array_get(&world->unloaded_chunks, i); struct chunk
-    //     *chunk = hash_map_remove(&world->chunks, position);
-    //
-    //     WORLD_LOG({
-    //         printf("Unloaded ");
-    //         vec3i_print(chunk->position);
-    //         putchar('\n');
-    //     });
-    //
-    //     chunk_destroy(chunk);
-    //     free(chunk);
-    // }
+    dynamic_array_clear(&world->chunks_invalid_neighbors);
+
+    mutex_lock(&world->chunks_mesh_generated_mutex);
+
+    // Maybe have two arrays and swap to minimise time locking mutex
+    for (int i = 0; i < world->chunks_mesh_generated.element_count; i++) {
+        struct vec3i *chunk_position =
+            dynamic_array_get(&world->chunks_mesh_generated, i);
+
+        dynamic_array_insert_end(&world->chunks_buffers_needed, chunk_position);
+    }
+
+    dynamic_array_clear(&world->chunks_mesh_generated);
+    mutex_unlock(&world->chunks_mesh_generated_mutex);
+
+    for (int i = 0; i < world->chunks_buffers_needed.element_count; i++) {
+        struct vec3i *chunk_position =
+            dynamic_array_get(&world->chunks_buffers_needed, i);
+        struct chunk *chunk = hash_map_get(&world->chunks, chunk_position);
+
+        chunk_update_buffers(chunk);
+        chunk->visible = true;
+        dynamic_array_insert_end(&world->chunks_to_draw, chunk_position);
+    }
+
+    dynamic_array_clear(&world->chunks_buffers_needed);
 }
 
 void world_prepare_draw(struct world *world) {
@@ -440,57 +374,26 @@ void world_prepare_draw(struct world *world) {
 }
 
 void world_draw(struct world *world, struct camera *camera) {
-    mutex_lock(&world->chunks_mesh_generated_mutex);
-
-    for (int i = 0; i < queue_length(&world->chunks_mesh_generated); i++) {
-        struct chunk *chunk = queue_get(&world->chunks_mesh_generated, i);
+    for (int i = 0; i < world->chunks_to_draw.element_count; i++) {
+        struct vec3i *chunk_position =
+            dynamic_array_get(&world->chunks_to_draw, i);
+        struct chunk *chunk = hash_map_get(&world->chunks, chunk_position);
 
         struct vec3d chunk_size = {CHUNK_SIZE_X, CHUNK_SIZE_Y, CHUNK_SIZE_Z};
-        struct vec3d chunk_position =
+        struct vec3d chunk_origin =
             vec3d_product(vec3d_from_vec3i(chunk->position), chunk_size);
         struct vec3d chunk_center =
-            vec3d_add(chunk_position, vec3d_scalar_multiply(chunk_size, 0.5));
+            vec3d_add(chunk_origin, vec3d_scalar_multiply(chunk_size, 0.5));
 
-        // if (camera_is_sphere_in_frustum(camera, chunk_center,
-        //                                 sqrt(pow(CHUNK_SIZE_X, 2) +
-        //                                      pow(CHUNK_SIZE_Y, 2) +
-        //                                      pow(CHUNK_SIZE_Z, 2)))) {
-
-        // TODO: Dequeue mesh generated generating buffers for each one, add to
-        // dynamic array of chunks to draw, then set visible
-        chunk_update_buffers(chunk);
-        chunk->visible = true;
-        chunk_draw(chunk, &world->chunk_position_uniform);
-        // }
+        if (camera_is_sphere_in_frustum(camera, chunk_center,
+                                        sqrt(pow(CHUNK_SIZE_X, 2) +
+                                             pow(CHUNK_SIZE_Y, 2) +
+                                             pow(CHUNK_SIZE_Z, 2)))) {
+            chunk_draw(chunk, &world->chunk_position_uniform);
+        }
     }
-
-    mutex_unlock(&world->chunks_mesh_generated_mutex);
-
-    // unsigned int i = 0;
-    // struct hash_map_node *node = NULL;
-    //
-    // while (hash_map_iterate(&world->chunks, &i, &node)) {
-    //     struct chunk *chunk = node->value;
-    //
-    //     struct vec3d chunk_size = {CHUNK_SIZE_X, CHUNK_SIZE_Y, CHUNK_SIZE_Z};
-    //     struct vec3d chunk_position =
-    //         vec3d_product(vec3d_from_vec3i(chunk->position), chunk_size);
-    //     struct vec3d chunk_center =
-    //         vec3d_add(chunk_position, vec3d_scalar_multiply(chunk_size,
-    //         0.5));
-    //
-    //     if (!camera_is_sphere_in_frustum(camera, chunk_center,
-    //                                      sqrt(pow(CHUNK_SIZE_X, 2) +
-    //                                           pow(CHUNK_SIZE_Y, 2) +
-    //                                           pow(CHUNK_SIZE_Z, 2)))) {
-    //         continue;
-    //     }
-    //
-    //     chunk_draw(chunk, &world->chunk_position_uniform);
-    // }
 }
 
-// use mipmapping
 enum block_type world_get_block(struct world *world, struct vec3i position) {
     // rename to chunks loaded
     struct vec3i chunk_position = {floor_div(position.x, CHUNK_SIZE_X),
@@ -528,7 +431,7 @@ void world_set_block(struct world *world, enum block_type type,
 
     chunk_set_block(chunk, block_chunk_position, type);
 
-    queue_enqueue(&world->chunks_mesh_needed, &chunk->position);
+    dynamic_array_insert_end(&world->chunks_mesh_needed, &chunk->position);
 
     // Change to invalid then worker checks if neighbor needs regenerating
     // too
@@ -543,7 +446,8 @@ void world_set_block(struct world *world, enum block_type type,
 
         if (neighbor) {
             atomic_store(&neighbor->mesh_state, CHUNK_MESH_STATE_NEEDED);
-            queue_enqueue(&world->chunks_mesh_needed, &neighbor->position);
+            dynamic_array_insert_end(&world->chunks_mesh_needed,
+                                     &neighbor->position);
         }
     }
 
@@ -558,7 +462,8 @@ void world_set_block(struct world *world, enum block_type type,
 
         if (neighbor) {
             atomic_store(&neighbor->mesh_state, CHUNK_MESH_STATE_NEEDED);
-            queue_enqueue(&world->chunks_mesh_needed, &neighbor->position);
+            dynamic_array_insert_end(&world->chunks_mesh_needed,
+                                     &neighbor->position);
         }
     }
 
@@ -573,7 +478,8 @@ void world_set_block(struct world *world, enum block_type type,
 
         if (neighbor) {
             atomic_store(&neighbor->mesh_state, CHUNK_MESH_STATE_NEEDED);
-            queue_enqueue(&world->chunks_mesh_needed, &neighbor->position);
+            dynamic_array_insert_end(&world->chunks_mesh_needed,
+                                     &neighbor->position);
         }
     }
 }

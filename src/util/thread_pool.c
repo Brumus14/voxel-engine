@@ -14,14 +14,15 @@ void *thread_pool_thread_main(void *arg) {
 
     // Add destroy flag
     while (true) {
-        if (*stop) {
-            break;
-        }
-
         mutex_lock(tasks_lock);
 
-        while (priority_queue_is_empty(tasks)) {
+        while (priority_queue_is_empty(tasks) && !*stop) {
             condition_wait(task_available, tasks_lock);
+        }
+
+        if (*stop) {
+            mutex_unlock(tasks_lock);
+            break;
         }
 
         struct thread_pool_task *task = priority_queue_pop(tasks);
@@ -51,7 +52,10 @@ void thread_pool_init(struct thread_pool *pool, unsigned int count) {
 }
 
 void thread_pool_destroy(struct thread_pool *pool) {
+    mutex_lock(&pool->tasks_lock);
     pool->stop = true;
+    condition_broadcast(&pool->task_available);
+    mutex_unlock(&pool->tasks_lock);
 
     for (unsigned int i = 0; i < pool->thread_count; i++) {
         thread_join(&pool->threads[i]);

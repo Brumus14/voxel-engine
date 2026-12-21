@@ -33,6 +33,7 @@ void chunk_init(struct chunk *chunk, struct vec3i position,
 }
 
 void chunk_destroy(struct chunk *chunk) {
+    bo_destroy(&chunk->ssbo);
     vao_destroy(&chunk->vao);
 
     dynamic_array_destroy(&chunk->faces);
