@@ -81,6 +81,14 @@ void hotbar_init(struct hotbar *hotbar, struct gui *gui) {
 
 // Remove gui elements from gui
 void hotbar_destroy(struct hotbar *hotbar) {
+    gui_image_destroy(&hotbar->hotbar_selected_image);
+
+    for (int i = 0; i < 9; i++) {
+        gui_image_destroy(&hotbar->item_images[i]);
+    }
+
+    gui_image_destroy(&hotbar->hotbar_image);
+
     tilemap_destroy(&hotbar->item_tilemap);
 }
 

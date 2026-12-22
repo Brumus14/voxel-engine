@@ -33,6 +33,7 @@ void hash_map_init(struct hash_map *map, int bucket_count,
     }
 }
 
+// TODO: Maybe add function pointer to free node values
 void hash_map_destroy(struct hash_map *map) {
     for (int i = 0; i < map->bucket_count; i++) {
         struct hash_map_node *current_node = map->buckets[i];

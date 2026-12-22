@@ -1,3 +1,5 @@
+leak:glfw
+
 # GTK / Wayland / decorations
 leak:libgtk-3.so
 leak:libdecor

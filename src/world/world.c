@@ -79,10 +79,24 @@ void world_destroy(struct world *world) {
     thread_pool_destroy(&world->workers);
     tilemap_destroy(&world->tilemap);
     dynamic_array_destroy(&world->unloaded_chunks);
-    hash_map_destroy(&world->chunks);
-    dynamic_array_destroy(&world->chunks_terrain_generated);
-    mutex_destroy(&world->chunks_terrain_generated_mutex);
+    dynamic_array_destroy(&world->chunks_buffers_needed);
+    dynamic_array_destroy(&world->chunks_invalid_neighbors);
+    dynamic_array_destroy(&world->chunks_to_draw);
+    mutex_destroy(&world->chunks_mesh_generated_mutex);
+    dynamic_array_destroy(&world->chunks_mesh_generated);
     dynamic_array_destroy(&world->chunks_mesh_needed);
+    mutex_destroy(&world->chunks_terrain_generated_mutex);
+    dynamic_array_destroy(&world->chunks_terrain_generated);
+
+    unsigned int i = 0;
+    struct hash_map_node *node = NULL;
+
+    while (hash_map_iterate(&world->chunks, &i, &node)) {
+        struct chunk *chunk = node->value;
+        chunk_destroy(chunk);
+    }
+
+    hash_map_destroy(&world->chunks);
 }
 
 void load_chunk(struct world *world, struct vec3i position,

@@ -96,6 +96,7 @@ world_generation_chunk_terrain(struct vec3i chunk_position, int seed) {
     }
 
     // free(height_values);
+    free(cave_values);
     free(mountain_values);
 
     // better ore generation

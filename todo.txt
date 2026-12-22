@@ -1,6 +1,5 @@
 Should for loops be using unsigned for i?
 Document data structure behaviours e.g. dynamic array, queue
-Find and fix all memory leaks
 Limit how much can be done in a single frame, e.g. only generate buffers for 8 chunks max
 Use less doubles as probably less efficient
 Are chunk states still needed?

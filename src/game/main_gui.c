@@ -31,6 +31,7 @@ void main_gui_init(struct main_gui *gui, struct window *window) {
 void main_gui_destroy(struct main_gui *gui) {
     gui_image_destroy(&gui->crosshair);
     hotbar_destroy(&gui->hotbar);
+    gui_destroy(&gui->gui);
 }
 
 void main_gui_update(struct main_gui *gui) {

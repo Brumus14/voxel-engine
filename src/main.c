@@ -131,9 +131,9 @@ int main() {
 
         window_swap_buffers(&window);
     }
-    printf("CLOSING\n");
 
     main_gui_destroy(&main_gui);
+    pause_gui_destroy(&pause_gui);
     world_destroy(&world);
     window_destroy(&window);
 
