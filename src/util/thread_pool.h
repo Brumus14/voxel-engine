@@ -12,7 +12,7 @@ struct thread_pool_task {
 };
 
 struct thread_pool {
-    unsigned int thread_count;
+    int thread_count;
     struct thread *threads;
     struct priority_queue tasks;
     struct mutex tasks_lock;
@@ -21,7 +21,7 @@ struct thread_pool {
 };
 
 void *thread_pool_task_main(void *arg);
-void thread_pool_init(struct thread_pool *pool, unsigned int count);
+void thread_pool_init(struct thread_pool *pool, int count);
 void thread_pool_destroy(struct thread_pool *pool);
 // Low is higher priority
 void thread_pool_schedule(struct thread_pool *pool,

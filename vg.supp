@@ -1,16 +1,56 @@
 {
-   gtk_pango_fontconfig
+   glfw_functions
    Memcheck:Leak
-   match-leak-kinds: reachable,possible
-   fun:malloc
-   fun:Fc*
-   fun:pango*
-   fun:gtk*
+   match-leak-kinds: all
+   ...
+   fun:*glfw*
 }
-
 {
-   libdecor_wayland
+   glfw_library
    Memcheck:Leak
-   fun:*
-   obj:/usr/lib/libdecor*
+   match-leak-kinds: all
+   ...
+   obj:*libglfw*
+}
+{
+   gtk3
+   Memcheck:Leak
+   match-leak-kinds: all
+   ...
+   obj:*libgtk-3.so*
+}
+{
+   libdecor
+   Memcheck:Leak
+   match-leak-kinds: all
+   ...
+   obj:*libdecor*
+}
+{
+   pango
+   Memcheck:Leak
+   match-leak-kinds: all
+   ...
+   obj:*libpango*
+}
+{
+   fontconfig
+   Memcheck:Leak
+   match-leak-kinds: all
+   ...
+   obj:*libfontconfig*
+}
+{
+   wayland
+   Memcheck:Leak
+   match-leak-kinds: all
+   ...
+   obj:*libwayland*
+}
+{
+   x11
+   Memcheck:Leak
+   match-leak-kinds: all
+   ...
+   obj:*libX11*
 }

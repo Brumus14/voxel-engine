@@ -23,8 +23,6 @@ void *worker_generate_chunk_terrain(void *arg) {
         return NULL;
     }
 
-    atomic_store(&chunk->blocks_state, CHUNK_BLOCKS_STATE_GENERATING);
-
     struct stopwatch s;
     stopwatch_start(&s);
     _Atomic(enum block_type) *new_blocks =
@@ -42,10 +40,8 @@ void *worker_generate_chunk_terrain(void *arg) {
         putchar('\n');
     });
 
-    atomic_store(&chunk->blocks_state, CHUNK_BLOCKS_STATE_GENERATED);
-
     mutex_lock(chunks_terrain_generated_mutex);
-    dynamic_array_insert_end(chunks_terrain_generated, &chunk->position);
+    dynamic_array_insert_end(chunks_terrain_generated, &chunk);
     mutex_unlock(chunks_terrain_generated_mutex);
 
     // atomic_fetch_sub(&chunk->ref_count, 1);
@@ -71,8 +67,6 @@ void *worker_generate_chunk_mesh(void *arg) {
         return NULL;
     }
 
-    atomic_store(&chunk->mesh_state, CHUNK_MESH_STATE_GENERATING);
-
     chunk_generate_mesh(chunk, neighbors);
 
     WORLD_LOG({
@@ -81,9 +75,6 @@ void *worker_generate_chunk_mesh(void *arg) {
         putchar('\n');
     });
 
-    atomic_store(&chunk->mesh_state, CHUNK_MESH_STATE_GENERATED);
-    atomic_store(&chunk->buffers_stale, true);
-
     for (int i = 0; i < 6; i++) {
         if (neighbors[i]) {
             atomic_fetch_sub(&neighbors[i]->ref_count, 1);
@@ -91,7 +82,7 @@ void *worker_generate_chunk_mesh(void *arg) {
     }
 
     mutex_lock(chunks_mesh_generated_mutex);
-    dynamic_array_insert_end(chunks_mesh_generated, &chunk->position);
+    dynamic_array_insert_end(chunks_mesh_generated, &chunk);
     mutex_unlock(chunks_mesh_generated_mutex);
 
     // atomic_fetch_sub(&chunk->ref_count, 1);

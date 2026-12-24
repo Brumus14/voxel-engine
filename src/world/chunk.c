@@ -17,9 +17,8 @@ void chunk_init(struct chunk *chunk, struct vec3i position,
     atomic_init(&chunk->unloaded, false);
     atomic_init(&chunk->ref_count, 0);
 
-    atomic_init(&chunk->blocks_state, CHUNK_BLOCKS_STATE_UNGENERATED);
-    atomic_init(&chunk->mesh_state, CHUNK_MESH_STATE_UNGENERATED);
-    atomic_init(&chunk->buffers_stale, false);
+    chunk->terrain_state = CHUNK_TERRAIN_STATE_INVALID;
+    chunk->mesh_state = CHUNK_MESH_STATE_INVALID;
 
     chunk->position = position;
     chunk->type = type;
@@ -134,6 +133,8 @@ bool is_block_face_active(struct chunk *chunk, struct chunk **neighbors,
                        neighbors[DIRECTION_POS_Z],
                        (struct vec3i){position.x, position.y, 0}));
         }
+    default:
+        return false;
     }
 }
 
@@ -154,9 +155,6 @@ void chunk_generate_mesh(struct chunk *chunk, struct chunk **neighbors) {
                     continue;
                 }
 
-                struct vec3i block_position =
-                    vec3i_add(position, chunk_position);
-
                 for (int f = 0; f < 6; f++) {
                     if (!is_block_face_active(chunk, neighbors, position, f)) {
                         continue;
@@ -164,8 +162,7 @@ void chunk_generate_mesh(struct chunk *chunk, struct chunk **neighbors) {
 
                     struct face new_face;
 
-                    unsigned int tile_index =
-                        block_get_face_tile_index(type, f);
+                    int tile_index = block_get_face_tile_index(type, f);
 
                     new_face.data = (x << 28) | (y << 24) | (z << 20) |
                                     (f << 17) | tile_index;
@@ -178,7 +175,7 @@ void chunk_generate_mesh(struct chunk *chunk, struct chunk **neighbors) {
 }
 
 enum block_type chunk_get_block(struct chunk *chunk, struct vec3i position) {
-    if (atomic_load(&chunk->blocks_state) != CHUNK_BLOCKS_STATE_GENERATED) {
+    if (chunk->terrain_state != CHUNK_TERRAIN_STATE_VALID) {
         return BLOCK_TYPE_EMPTY;
     }
 
@@ -189,7 +186,7 @@ enum block_type chunk_get_block(struct chunk *chunk, struct vec3i position) {
 
 void chunk_set_block(struct chunk *chunk, struct vec3i position,
                      enum block_type type) {
-    if (atomic_load(&chunk->blocks_state) != CHUNK_BLOCKS_STATE_GENERATED) {
+    if (chunk->terrain_state != CHUNK_TERRAIN_STATE_VALID) {
         return;
     }
 

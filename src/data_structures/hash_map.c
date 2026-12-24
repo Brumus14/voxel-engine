@@ -15,9 +15,8 @@ void *hash_map_node_destroy(struct hash_map_node *node) {
     return node->value;
 }
 
-void hash_map_init(struct hash_map *map, int bucket_count,
-                   unsigned long key_size, unsigned long value_size,
-                   hash_map_hash_function hash_function,
+void hash_map_init(struct hash_map *map, int bucket_count, int key_size,
+                   int value_size, hash_map_hash_function hash_function,
                    hash_map_key_compare_function key_compare_function) {
     map->bucket_count = bucket_count;
     map->key_size = key_size;
@@ -54,7 +53,7 @@ void *hash_map_put(struct hash_map *map, void *key, void *value) {
     void *owned_key = malloc(map->key_size);
     memcpy(owned_key, key, map->key_size);
 
-    unsigned int index = map->hash_function(owned_key) % map->bucket_count;
+    int index = map->hash_function(owned_key) % map->bucket_count;
     struct hash_map_node *bucket_head = map->buckets[index];
 
     if (!bucket_head) {
@@ -91,7 +90,7 @@ void *hash_map_put(struct hash_map *map, void *key, void *value) {
 }
 
 void *hash_map_get(struct hash_map *map, void *key) {
-    unsigned int index = map->hash_function(key) % map->bucket_count;
+    int index = map->hash_function(key) % map->bucket_count;
 
     struct hash_map_node *current_node = map->buckets[index];
 
@@ -107,7 +106,7 @@ void *hash_map_get(struct hash_map *map, void *key) {
 }
 
 void *hash_map_remove(struct hash_map *map, void *key) {
-    unsigned int index = map->hash_function(key) % map->bucket_count;
+    int index = map->hash_function(key) % map->bucket_count;
 
     struct hash_map_node *current_node = map->buckets[index];
     struct hash_map_node *previous_node = NULL;
@@ -147,7 +146,7 @@ void hash_map_for_each(struct hash_map *map,
     }
 }
 
-bool hash_map_iterate(struct hash_map *map, unsigned int *i,
+bool hash_map_iterate(struct hash_map *map, int *i,
                       struct hash_map_node **node) {
     if (*node) {
         *node = (*node)->next;

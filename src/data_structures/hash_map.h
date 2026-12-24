@@ -19,8 +19,8 @@ typedef void (*hash_map_for_each_function)(void *key, void *value,
 
 struct hash_map {
     int bucket_count;
-    unsigned long key_size;
-    unsigned long value_size;
+    int key_size;
+    int value_size;
     struct hash_map_node **buckets;
     hash_map_hash_function hash_function;
     hash_map_key_compare_function key_compare_function;
@@ -31,9 +31,8 @@ struct hash_map {
 // TODO: Maybe restructure ownership so takes pointer and returns when
 // overwritten or removed for user to free
 // TODO: Dynamic bucket count that auto increases / decreases
-void hash_map_init(struct hash_map *map, int bucket_count,
-                   unsigned long key_size, unsigned long value_size,
-                   hash_map_hash_function hash_function,
+void hash_map_init(struct hash_map *map, int bucket_count, int key_size,
+                   int value_size, hash_map_hash_function hash_function,
                    hash_map_key_compare_function key_compare_function);
 void hash_map_destroy(struct hash_map *map);
 void *hash_map_put(struct hash_map *map, void *key, void *value);
@@ -41,7 +40,7 @@ void *hash_map_get(struct hash_map *map, void *key);
 void *hash_map_remove(struct hash_map *map, void *key);
 void hash_map_for_each(struct hash_map *map,
                        hash_map_for_each_function function, void *context);
-bool hash_map_iterate(struct hash_map *map, unsigned int *i,
+bool hash_map_iterate(struct hash_map *map, int *i,
                       struct hash_map_node **node);
 
 #endif

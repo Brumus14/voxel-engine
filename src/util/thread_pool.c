@@ -37,7 +37,7 @@ void *thread_pool_thread_main(void *arg) {
     return NULL;
 }
 
-void thread_pool_init(struct thread_pool *pool, unsigned int count) {
+void thread_pool_init(struct thread_pool *pool, int count) {
     pool->thread_count = count;
     priority_queue_init(&pool->tasks);
     mutex_init(&pool->tasks_lock);
@@ -46,7 +46,7 @@ void thread_pool_init(struct thread_pool *pool, unsigned int count) {
 
     pool->threads = malloc(sizeof(struct mutex) * count);
 
-    for (unsigned int i = 0; i < count; i++) {
+    for (int i = 0; i < count; i++) {
         thread_create(&pool->threads[i], thread_pool_thread_main, pool);
     }
 }
@@ -57,7 +57,7 @@ void thread_pool_destroy(struct thread_pool *pool) {
     condition_broadcast(&pool->task_available);
     mutex_unlock(&pool->tasks_lock);
 
-    for (unsigned int i = 0; i < pool->thread_count; i++) {
+    for (int i = 0; i < pool->thread_count; i++) {
         thread_join(&pool->threads[i]);
     }
 

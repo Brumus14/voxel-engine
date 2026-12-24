@@ -74,8 +74,7 @@ void bo_bind_base(struct bo *bo, unsigned int index) {
     }
 }
 
-void bo_upload(struct bo *bo, unsigned int data_size, void *data,
-               enum bo_usage usage) {
+void bo_upload(struct bo *bo, int data_size, void *data, enum bo_usage usage) {
     if (!bo) {
         fprintf(stderr, "bo_upload: buffer object is null\n");
         return;

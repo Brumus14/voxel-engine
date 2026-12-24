@@ -29,8 +29,8 @@ GLenum to_gl_array_type(enum array_type type) {
     }
 }
 
-void vao_attrib(struct vao *vao, unsigned int index, unsigned int size,
-                enum array_type type, bool normalised, unsigned int stride,
+void vao_attrib(struct vao *vao, unsigned int index, int size,
+                enum array_type type, bool normalised, int stride,
                 void *pointer) {
     GLenum gl_type = to_gl_array_type(type);
 

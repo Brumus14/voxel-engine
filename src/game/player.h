@@ -25,7 +25,7 @@
 
 #define JUMP_COOLDOWN 0.4
 
-#define RENDER_DISTANCE 8
+#define RENDER_DISTANCE 16
 
 #define COLLISION_BOX_X 0.6
 #define COLLISION_BOX_Y 1.8
@@ -38,6 +38,7 @@ struct player {
     struct vec3d rotation;
     struct camera *camera;
     struct vec3d velocity;
+    struct vec3d previous_position;
     struct vec3d position;
     double sensitivity;
     bool sprinting;

@@ -1,3 +1,5 @@
+Re-add chunk unloading
+Limit how many chunks can be loaded per frame, initially loading program has massive lag
 Should for loops be using unsigned for i?
 Document data structure behaviours e.g. dynamic array, queue
 Limit how much can be done in a single frame, e.g. only generate buffers for 8 chunks max

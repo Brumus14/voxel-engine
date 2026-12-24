@@ -15,6 +15,7 @@ void player_init(struct player *player, struct vec3d position,
                  struct camera *camera) {
     player->rotation = rotation;
     player->velocity = VEC3D_ZERO;
+    player->previous_position = position;
     player->position = position;
     player->sensitivity = sensitivity;
     player->camera = camera;
@@ -23,6 +24,7 @@ void player_init(struct player *player, struct vec3d position,
     player->collision_enabled = false;
     player->moving = false;
     player->on_ground = false;
+    player->manage_chunks = true;
 
     stopwatch_start(&player->on_ground_timer);
     stopwatch_start(&player->last_jump_timer);
@@ -32,7 +34,7 @@ void player_init(struct player *player, struct vec3d position,
 // dont think framerate independent, need to add in delta time somewhere
 void update_movement(struct player *player, float delta_time,
                      struct world *world) {
-    struct vec3d previous_position = player->position;
+    player->previous_position = player->position;
 
     struct vec3d independent_velocity =
         vec3d_scalar_multiply(player->velocity, delta_time);
@@ -388,7 +390,26 @@ void player_update(struct player *player, struct window *window,
         }
     }
 
-    player_manage_chunks(player, world);
+    struct vec3i player_previous_chunk_position = {
+        floor(player->previous_position.x / CHUNK_SIZE_X),
+        floor(player->previous_position.y / CHUNK_SIZE_Y),
+        floor(player->previous_position.z / CHUNK_SIZE_Z),
+    };
+
+    struct vec3i player_chunk_position = {
+        floor(player->position.x / CHUNK_SIZE_X),
+        floor(player->position.y / CHUNK_SIZE_Y),
+        floor(player->position.z / CHUNK_SIZE_Z),
+    };
+
+    if (!vec3i_equal(player_previous_chunk_position, player_chunk_position)) {
+        player->manage_chunks = true;
+    }
+
+    if (player->manage_chunks) {
+        player_manage_chunks(player, world);
+        player->manage_chunks = false;
+    }
 }
 
 bool chunk_in_render_distance(struct vec3i player_chunk_position,
@@ -397,22 +418,19 @@ bool chunk_in_render_distance(struct vec3i player_chunk_position,
     int y = chunk_position.y - player_chunk_position.y;
     int z = chunk_position.z - player_chunk_position.z;
 
-    if (x > RENDER_DISTANCE || x < -RENDER_DISTANCE || y > RENDER_DISTANCE ||
-        y < -RENDER_DISTANCE || z > RENDER_DISTANCE || z < -RENDER_DISTANCE) {
-        return false;
-    } else {
+    // if (x > RENDER_DISTANCE || x < -RENDER_DISTANCE || y > RENDER_DISTANCE ||
+    //     y < -RENDER_DISTANCE || z > RENDER_DISTANCE || z < -RENDER_DISTANCE)
+    //     { return false;
+    // } else {
+    //     return true;
+    // }
+
+    // Sphere chunk loading
+    if (pow(x, 2) + pow(y, 2) + pow(z, 2) < pow(RENDER_DISTANCE, 2)) {
         return true;
     }
 
-    // Sphere chunk loading
-    // if (pow(chunk_position.x - player_chunk_position.x, 2) +
-    //         pow(chunk_position.y - player_chunk_position.y, 2) +
-    //         pow(chunk_position.z - player_chunk_position.z, 2) <
-    //     pow(RENDER_DISTANCE, 2)) {
-    //     return true;
-    // }
-    //
-    // return false;
+    return false;
 }
 
 // static inline void
@@ -437,9 +455,9 @@ void player_manage_chunks(struct player *player, struct world *world) {
     for (int z = -RENDER_DISTANCE; z <= RENDER_DISTANCE; z++) {
         for (int y = -RENDER_DISTANCE; y <= RENDER_DISTANCE; y++) {
             for (int x = -RENDER_DISTANCE; x <= RENDER_DISTANCE; x++) {
-                struct vec3i chunk_position = (struct vec3i){
-                    player_chunk_position.x + x, player_chunk_position.y + y,
-                    player_chunk_position.z + z};
+                struct vec3i chunk_position =
+                    (struct vec3i){player_chunk_position.x + x, y,
+                                   player_chunk_position.z + z};
 
                 if (chunk_in_render_distance(player_chunk_position,
                                              chunk_position)) {

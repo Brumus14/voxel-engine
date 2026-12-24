@@ -37,6 +37,8 @@ GLenum to_gl_draw_mode(enum draw_mode mode) {
     switch (mode) {
     case DRAW_MODE_TRIANGLES:
         return GL_TRIANGLES;
+    default:
+        return GL_TRIANGLES;
     }
 }
 
@@ -46,6 +48,8 @@ GLenum to_gl_polygon_mode(enum polygon_mode mode) {
         return GL_FILL;
     case POLYGON_MODE_LINE:
         return GL_LINE;
+    default:
+        return GL_FILL;
     }
 }
 
@@ -57,18 +61,19 @@ GLenum to_gl_index_type(enum index_type type) {
         return GL_UNSIGNED_SHORT;
     case INDEX_TYPE_UNSIGNED_BYTE:
         return GL_UNSIGNED_BYTE;
+    default:
+        return GL_UNSIGNED_INT;
     }
 }
 
-void renderer_draw_elements(enum draw_mode mode, unsigned int count,
+void renderer_draw_elements(enum draw_mode mode, int count,
                             enum index_type type) {
     GL_CALL(glDrawElements(to_gl_draw_mode(mode), count, to_gl_index_type(type),
                            0));
 }
 
-void renderer_draw_instanced(enum draw_mode mode, unsigned int start_index,
-                             unsigned int index_count,
-                             unsigned int instance_count) {
+void renderer_draw_instanced(enum draw_mode mode, int start_index,
+                             int index_count, int instance_count) {
     GL_CALL(glDrawArraysInstanced(to_gl_draw_mode(mode), start_index,
                                   index_count, instance_count));
 }

@@ -27,15 +27,15 @@ void window_resize_callback(struct window *window, int width, int height,
 }
 
 int main() {
-    // float total = 0;
-    // struct stopwatch sw;
-    // for (int i = 0; i < 100; i++) {
-    //     stopwatch_start(&sw);
-    //     world_generation_chunk_terrain((struct vec3i){i, 0, -i}, 0);
-    //     stopwatch_end(&sw);
-    //     total += stopwatch_time(&sw);
-    // }
-    // printf("%f\n", total / 100);
+    float total = 0;
+    struct stopwatch sw;
+    for (int i = 0; i < 100; i++) {
+        stopwatch_start(&sw);
+        world_generation_chunk_terrain((struct vec3i){i, 0, -i}, 0);
+        stopwatch_end(&sw);
+        total += stopwatch_time(&sw);
+    }
+    printf("%f\n", total / 100);
 
     log_init();
 
@@ -48,7 +48,7 @@ int main() {
     renderer_set_clear_colour(0.53, 0.81, 0.92, 1.0);
 
     camera_init(&camera, VEC3D_ZERO, VEC3D_ZERO, 90.0,
-                window_get_aspect_ratio(&window), 0.1, 1000.0);
+                window_get_aspect_ratio(&window), 0.1, 10000.0);
 
     struct state state;
     state_init(&state);
@@ -84,7 +84,7 @@ int main() {
         main_gui_update(&main_gui);
         pause_gui_update(&pause_gui);
 
-        // printf("%f\n", 1.0 / window_get_delta_time(&window));
+        printf("%f\n", 1.0 / window_get_delta_time(&window));
 
         if (keyboard_key_just_down(&window.keyboard, KEYCODE_I)) {
             player.collision_enabled = !player.collision_enabled;

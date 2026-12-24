@@ -10,6 +10,8 @@ fnl_noise_type noise_type_to_fnl(enum noise_type type) {
         return FNL_NOISE_PERLIN;
     case NOISE_TYPE_OPENSIMPLEX2S:
         return FNL_NOISE_OPENSIMPLEX2S;
+    default:
+        return FNL_NOISE_PERLIN;
     }
 }
 
@@ -19,6 +21,8 @@ fnl_fractal_type fractal_type_to_fnl(enum noise_fractal_type type) {
         return FNL_FRACTAL_NONE;
     case NOISE_FRACTAL_TYPE_FBM:
         return FNL_FRACTAL_FBM;
+    default:
+        return FNL_FRACTAL_NONE;
     }
 }
 

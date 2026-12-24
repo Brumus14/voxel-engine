@@ -16,23 +16,14 @@ world_generation_chunk_terrain(struct vec3i chunk_position, int seed) {
         malloc(sizeof(_Atomic(enum block_type)) * CHUNK_SIZE_X * CHUNK_SIZE_Y *
                CHUNK_SIZE_Z);
 
-    // fnl_state height_noise = fnlCreateState();
-    // height_noise.noise_type = FNL_NOISE_PERLIN;
-    // height_noise.seed = seed;
-    // height_noise.frequency = 0.005;
-    // height_noise.fractal_type = FNL_FRACTAL_FBM;
-    // height_noise.octaves = 5;
-    // height_noise.lacunarity = 2;
-    // height_noise.gain = 0.5;
-
     struct vec3i chunk_block_position;
     vec3i_init(&chunk_block_position, chunk_position.x * CHUNK_SIZE_X,
                chunk_position.y * CHUNK_SIZE_Y,
                chunk_position.z * CHUNK_SIZE_Z);
 
     struct noise mountain_noise;
-    noise_init(&mountain_noise, NOISE_TYPE_PERLIN, NOISE_FRACTAL_TYPE_NONE,
-               seed, 0.005, 1, 2, 0.5);
+    noise_init(&mountain_noise, NOISE_TYPE_PERLIN, NOISE_FRACTAL_TYPE_FBM, seed,
+               0.005, 5, 2, 0.5);
     float *mountain_values = noise_generate_upscaled_2d(
         &mountain_noise, chunk_block_position.x, chunk_block_position.z,
         CHUNK_SIZE_X, CHUNK_SIZE_Z, 4, 4);

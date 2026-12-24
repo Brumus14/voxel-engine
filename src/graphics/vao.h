@@ -2,7 +2,6 @@
 #define VAO_H
 
 #include <glad/glad.h>
-#include <stdio.h>
 #include <stdbool.h>
 
 struct vao {
@@ -18,8 +17,8 @@ enum array_type {
 void vao_init(struct vao *vao);
 void vao_destroy(struct vao *vao);
 void vao_bind(struct vao *vao);
-void vao_attrib(struct vao *vao, unsigned int index, unsigned int size,
-                enum array_type type, bool normalised, unsigned int stride,
+void vao_attrib(struct vao *vao, unsigned int index, int size,
+                enum array_type type, bool normalised, int stride,
                 void *pointer);
 
 #endif

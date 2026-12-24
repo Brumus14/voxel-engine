@@ -16,23 +16,16 @@
 
 #define CHUNK_VERTEX_SIZE 8
 
-// Rename to terrain?
-enum chunk_blocks_state {
-    CHUNK_BLOCKS_STATE_UNGENERATED = 0,
-    CHUNK_BLOCKS_STATE_NEEDED,
-    CHUNK_BLOCKS_STATE_QUEUED,
-    CHUNK_BLOCKS_STATE_GENERATING,
-    CHUNK_BLOCKS_STATE_GENERATED,
+enum chunk_terrain_state {
+    CHUNK_TERRAIN_STATE_INVALID = 0,
+    CHUNK_TERRAIN_STATE_SCHEDULED,
+    CHUNK_TERRAIN_STATE_VALID,
 };
 
-// Rename needed to stale?
-// Rename ungenerated
 enum chunk_mesh_state {
-    CHUNK_MESH_STATE_UNGENERATED = 0,
-    CHUNK_MESH_STATE_NEEDED,
-    CHUNK_MESH_STATE_QUEUED,
-    CHUNK_MESH_STATE_GENERATING,
-    CHUNK_MESH_STATE_GENERATED,
+    CHUNK_MESH_STATE_INVALID = 0,
+    CHUNK_MESH_STATE_SCHEDULED, // TODO: Maybe rename this?
+    CHUNK_MESH_STATE_VALID,
 };
 
 enum chunk_type {
@@ -52,9 +45,8 @@ struct chunk {
     atomic_bool unloaded;
     atomic_int ref_count;
 
-    _Atomic(enum chunk_blocks_state) blocks_state;
-    _Atomic(enum chunk_mesh_state) mesh_state;
-    atomic_bool buffers_stale;
+    enum chunk_terrain_state terrain_state;
+    enum chunk_mesh_state mesh_state;
 
     struct vec3i position;
     enum chunk_type type;

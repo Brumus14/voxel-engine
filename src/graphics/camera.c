@@ -218,11 +218,11 @@ void camera_update_frustum(struct camera *camera) {
     struct vec3d forward = camera_get_direction(camera);
     struct vec3d right =
         vec3d_normalised(vec3d_cross_product(forward, (struct vec3d){0, 1, 0}));
-    struct vec3d up = vec3d_normalised(vec3d_cross_product(right, forward));
+    // struct vec3d up = vec3d_normalised(vec3d_cross_product(right, forward));
 
     float half_v_side =
         tan(camera->fov / 2 * (PI / 180)) * camera->far_plane_distance;
-    float half_h_side = half_v_side * camera->aspect_ratio;
+    // float half_h_side = half_v_side * camera->aspect_ratio;
 
     camera->frustum.left_plane[0] = camera->view_projection_matrix[0][3] +
                                     camera->view_projection_matrix[0][0];

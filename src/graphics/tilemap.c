@@ -7,8 +7,11 @@ void tilemap_init(struct tilemap *tilemap, char *texture_path,
                   float anisotropic_level, int tile_width, int tile_height) {
     texture_array_init(&tilemap->texture, texture_filter,
                        TEXTURE_ARRAY_WRAP_REPEAT);
+    // TODO: Maybe add a way to specify this?
     tilemap->texture.mipmap_enabled = mipmap_enabled;
     tilemap->texture.anisotropic_level = anisotropic_level;
+    tilemap->texture.mipmap_level_filter =
+        TEXTURE_ARRAY_MIPMAP_LEVEL_FILTER_LINEAR;
 
     texture_array_load(&tilemap->texture, texture_path, tile_width,
                        tile_height);
