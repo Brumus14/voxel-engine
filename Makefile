@@ -11,7 +11,7 @@ release:
 	./build/release/voxel_engine
 
 asan:
-	cmake -B build/asan -DCMAKE_BUILD_TYPE=Debug -DCMAKE_C_FLAGS="-g -fsanitize=address,undefined -fno-omit-frame-pointer"
+	cmake -B build/asan -DCMAKE_BUILD_TYPE=Debug -DCMAKE_C_FLAGS="-fsanitize=address,undefined -fno-omit-frame-pointer"
 	cmake --build build/asan
 	ASAN_OPTIONS=detect_leaks=1 LSAN_OPTIONS=suppressions=lsan.supp ./build/asan/voxel_engine 2> build/asan/log.txt
 
@@ -21,7 +21,7 @@ vg:
 	valgrind --log-file=build/vg/log.txt --suppressions=vg.supp ./build/vg/voxel_engine
 
 perf:
-	cmake -B build/perf -DCMAKE_BUILD_TYPE=RelWithDebInfo-DCMAKE_C_FLAGS="-g"
+	cmake -B build/perf -DCMAKE_BUILD_TYPE=RelWithDebInfo -DCMAKE_C_FLAGS="-fno-omit-frame-pointer"
 	cmake --build build/perf
 	perf record -g ./build/perf/voxel_engine
 

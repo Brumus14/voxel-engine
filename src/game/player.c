@@ -426,7 +426,7 @@ bool chunk_in_render_distance(struct vec3i player_chunk_position,
     // }
 
     // Sphere chunk loading
-    if (pow(x, 2) + pow(y, 2) + pow(z, 2) < pow(RENDER_DISTANCE, 2)) {
+    if (x * x + y * y + z * z < RENDER_DISTANCE * RENDER_DISTANCE) {
         return true;
     }
 
@@ -455,13 +455,23 @@ void player_manage_chunks(struct player *player, struct world *world) {
     for (int z = -RENDER_DISTANCE; z <= RENDER_DISTANCE; z++) {
         for (int y = -RENDER_DISTANCE; y <= RENDER_DISTANCE; y++) {
             for (int x = -RENDER_DISTANCE; x <= RENDER_DISTANCE; x++) {
-                struct vec3i chunk_position =
-                    (struct vec3i){player_chunk_position.x + x, y,
-                                   player_chunk_position.z + z};
+                struct vec3i chunk_position = (struct vec3i){
+                    player_chunk_position.x + x, player_chunk_position.y + y,
+                    player_chunk_position.z + z};
+
+                struct vec3i chunk_block_delta = (struct vec3i){
+                    chunk_position.x * CHUNK_SIZE_X - player->position.x,
+                    chunk_position.y * CHUNK_SIZE_Y - player->position.y,
+                    chunk_position.z * CHUNK_SIZE_Z - player->position.z,
+                };
+
+                float priority = chunk_block_delta.x * chunk_block_delta.x +
+                                 chunk_block_delta.y * chunk_block_delta.y +
+                                 chunk_block_delta.z * chunk_block_delta.z;
 
                 if (chunk_in_render_distance(player_chunk_position,
                                              chunk_position)) {
-                    world_load_chunk(world, chunk_position);
+                    world_load_chunk(world, chunk_position, priority);
                 }
             }
         }

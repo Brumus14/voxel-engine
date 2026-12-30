@@ -8,7 +8,7 @@ void vec2d_init(struct vec2d *v, double x, double y) {
 }
 
 void vec2d_normalise(struct vec2d *v) {
-    double magnitude = sqrt(pow(v->x, 2) + pow(v->y, 2));
+    double magnitude = sqrt(v->x * v->x + v->y * v->y);
     if (magnitude == 0) {
         vec2d_init(v, 0.0, 0.0);
     } else {
@@ -21,7 +21,7 @@ struct vec2d vec2d_normalised(struct vec2d v) {
     struct vec2d result;
     vec2d_init(&result, 0.0, 0.0);
 
-    double magnitude = sqrt(pow(v.x, 2) + pow(v.y, 2));
+    double magnitude = sqrt(v.x * v.x + v.y * v.y);
 
     if (magnitude != 0) {
         result.x = v.x / magnitude;

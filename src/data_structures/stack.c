@@ -1,8 +1,8 @@
 #include "stack.h"
 #include "linked_list.h"
 
-void stack_init(struct stack *stack, int data_size) {
-    linked_list_init(&stack->list, data_size);
+void stack_init(struct stack *stack) {
+    linked_list_init(&stack->list);
 }
 
 void stack_push(struct stack *stack, void *data) {

@@ -9,7 +9,7 @@ void vec3d_init(struct vec3d *v, double x, double y, double z) {
 }
 
 double vec3d_magnitude(struct vec3d v) {
-    return sqrt(pow(v.x, 2) + pow(v.y, 2) + pow(v.z, 2));
+    return sqrt(v.x * v.x + v.y * v.y + v.z * v.z);
 }
 
 void vec3d_normalise(struct vec3d *v) {

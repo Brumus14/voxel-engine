@@ -49,7 +49,7 @@ void chunk_update_buffers(struct chunk *chunk) {
 
 void chunk_draw(struct chunk *chunk,
                 struct uniform_variable *chunk_position_uniform) {
-    if (!chunk->visible) {
+    if (!chunk->visible || chunk->faces.element_count == 0) {
         return;
     }
 
@@ -149,6 +149,8 @@ void chunk_generate_mesh(struct chunk *chunk, struct chunk **neighbors) {
         for (int y = 0; y < CHUNK_SIZE_Y; y++) {
             for (int x = 0; x < CHUNK_SIZE_X; x++) {
                 struct vec3i position = {x, y, z};
+                // TODO: Is this really safe? what if the terrain is being
+                // modified
                 enum block_type type = chunk_get_block(chunk, position);
 
                 if (type == BLOCK_TYPE_EMPTY) {

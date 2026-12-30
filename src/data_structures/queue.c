@@ -4,8 +4,8 @@
 #include <stddef.h>
 #include <stdlib.h>
 
-void queue_init(struct queue *queue, int data_size) {
-    linked_list_init(&queue->list, data_size);
+void queue_init(struct queue *queue) {
+    linked_list_init(&queue->list);
 }
 
 void queue_destroy(struct queue *queue) {
@@ -32,6 +32,6 @@ void *queue_get(struct queue *queue, int index) {
     return linked_list_get(&queue->list, index);
 }
 
-int queue_find(struct queue *queue, void *data) {
-    return linked_list_find(&queue->list, data);
-}
+// int queue_find(struct queue *queue, void *data) {
+//     return linked_list_find(&queue->list, data);
+// }

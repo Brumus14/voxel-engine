@@ -9,7 +9,7 @@ void vec3f_init(struct vec3f *v, float x, float y, float z) {
 }
 
 void vec3f_normalise(struct vec3f *v) {
-    float magnitude = sqrt(pow(v->x, 2) + pow(v->y, 2) + pow(v->z, 2));
+    float magnitude = sqrt(v->x * v->x + v->y * v->y + v->z * v->z);
 
     if (magnitude > EPSILON) {
         v->x /= magnitude;
@@ -21,7 +21,7 @@ void vec3f_normalise(struct vec3f *v) {
 struct vec3f vec3f_normalised(struct vec3f v) {
     struct vec3f result = VEC3F_ZERO;
 
-    float magnitude = sqrt(pow(v.x, 2) + pow(v.y, 2) + pow(v.z, 2));
+    float magnitude = sqrt(v.x * v.x + v.y * v.y + v.z * v.z);
 
     if (magnitude > EPSILON) {
         result.x = v.x / magnitude;

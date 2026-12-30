@@ -8,7 +8,7 @@ void vec2f_init(struct vec2f *v, float x, float y) {
 }
 
 void vec2f_normalise(struct vec2f *v) {
-    float magnitude = sqrt(pow(v->x, 2) + pow(v->y, 2));
+    float magnitude = sqrt(v->x * v->x + v->y * v->y);
     if (magnitude == 0) {
         vec2f_init(v, 0.0, 0.0);
     } else {
@@ -21,7 +21,7 @@ struct vec2f vec2f_normalised(struct vec2f v) {
     struct vec2f result;
     vec2f_init(&result, 0.0, 0.0);
 
-    float magnitude = sqrt(pow(v.x, 2) + pow(v.y, 2));
+    float magnitude = sqrt(v.x * v.x + v.y * v.y);
 
     if (magnitude != 0) {
         result.x = v.x / magnitude;

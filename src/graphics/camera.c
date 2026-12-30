@@ -10,7 +10,7 @@
 
 void plane_normalise(float *plane) {
     float magnitude =
-        sqrt(pow(plane[0], 2) + pow(plane[1], 2) + pow(plane[2], 2));
+        sqrt(plane[0] * plane[0] + plane[1] * plane[1] + plane[2] * plane[2]);
 
     plane[0] /= magnitude;
     plane[1] /= magnitude;

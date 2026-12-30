@@ -6,14 +6,14 @@
 
 struct worker_generate_chunk_terrain_args {
     struct chunk *chunk;
-    struct dynamic_array *chunks_terrain_generated;
+    struct queue *chunks_terrain_generated;
     struct mutex *chunks_terrain_generated_mutex;
     int seed;
 };
 
 struct worker_generate_chunk_mesh_args {
     struct chunk *chunk;
-    struct dynamic_array *chunks_mesh_generated;
+    struct queue *chunks_mesh_generated;
     struct mutex *chunks_mesh_generated_mutex;
     struct chunk *neighbors[6];
 };

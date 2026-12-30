@@ -12,18 +12,20 @@
 
 #define WORLD_WORKER_COUNT 8
 #define CHUNKS_BUCKET_COUNT 32768
+// TODO: Rename to chunk rate limiting rate? Change this to a better
+#define CHUNKS_LOADED_PER_UPDATE 32
 
 struct world {
     struct hash_map chunks;
-    // TODO: Use dynamic array instead?
-    struct dynamic_array chunks_terrain_generated;
+    struct priority_queue chunks_to_load;
+    struct queue chunks_terrain_generated;
     struct mutex chunks_terrain_generated_mutex;
-    struct dynamic_array chunks_mesh_needed;
-    struct dynamic_array chunks_mesh_generated;
+    struct queue chunks_mesh_needed;
+    struct queue chunks_mesh_generated;
     struct mutex chunks_mesh_generated_mutex;
     struct dynamic_array chunks_to_draw;
     struct dynamic_array chunks_invalid_neighbors;
-    struct dynamic_array chunks_buffers_needed;
+    struct queue chunks_buffers_needed;
     // Rename to chunks to remove
     struct dynamic_array unloaded_chunks;
     struct tilemap tilemap;
@@ -38,7 +40,8 @@ struct world {
 
 void world_init(struct world *world);
 void world_destroy(struct world *world);
-void world_load_chunk(struct world *world, struct vec3i position);
+void world_load_chunk(struct world *world, struct vec3i position,
+                      float priority);
 void world_unload_chunk(struct world *world, struct vec3i position);
 bool world_is_chunk_loaded(struct world *world, struct vec3i position);
 void world_update(struct world *world, struct vec3d player_position);

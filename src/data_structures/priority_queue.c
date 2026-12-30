@@ -35,6 +35,7 @@ bool priority_queue_is_empty(struct priority_queue *queue) {
     return queue->size == 0;
 }
 
+// TODO: Rename to enqueue?
 void priority_queue_push(struct priority_queue *queue, void *data,
                          float priority) {
     queue->size++;

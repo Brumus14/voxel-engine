@@ -9,10 +9,9 @@ void linked_list_node_init(struct linked_list_node *node, void *data) {
     node->next = NULL;
 }
 
-void linked_list_init(struct linked_list *list, int data_size) {
+void linked_list_init(struct linked_list *list) {
     list->head = NULL;
     list->tail = NULL;
-    list->data_size = data_size;
 }
 
 void linked_list_destroy(struct linked_list *list) {
@@ -194,21 +193,22 @@ bool linked_list_is_empty(struct linked_list *list) {
     return !list->head;
 }
 
-int linked_list_find(struct linked_list *list, void *data) {
-    struct linked_list_node *current_node = list->head;
-    int index = 0;
-
-    // Memcmp is dodgy since struct padding, use equals/compare function pointer
-    // instead?
-    while (current_node != list->tail &&
-           memcmp(current_node->data, data, list->data_size) == 0) {
-        current_node = current_node->next;
-        index++;
-    }
-
-    if (current_node == list->tail) {
-        return -1;
-    }
-
-    return index;
-}
+// int linked_list_find(struct linked_list *list, void *data) {
+//     struct linked_list_node *current_node = list->head;
+//     int index = 0;
+//
+//     // Memcmp is dodgy since struct padding, use equals/compare function
+//     pointer
+//     // instead?
+//     while (current_node != list->tail &&
+//            memcmp(current_node->data, data, list->data_size) == 0) {
+//         current_node = current_node->next;
+//         index++;
+//     }
+//
+//     if (current_node == list->tail) {
+//         return -1;
+//     }
+//
+//     return index;
+// }
