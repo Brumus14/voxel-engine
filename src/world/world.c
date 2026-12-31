@@ -17,11 +17,11 @@
 
 // Hash function from:
 // https://matthias-research.github.io/pages/publications/tetraederCollision.pdf
-unsigned int chunks_hash_function(void *key) {
+unsigned long chunks_hash_function(void *key) {
     struct vec3i *position = key;
-    unsigned int hx = position->x * 73856093;
-    unsigned int hy = position->y * 19349663;
-    unsigned int hz = position->z * 83492791;
+    unsigned long hx = position->x * 73856093;
+    unsigned long hy = position->y * 19349663;
+    unsigned long hz = position->z * 83492791;
     return hx ^ hy ^ hz;
 }
 
@@ -271,7 +271,7 @@ bool get_chunk_neighbors(struct world *world, struct vec3i position,
 void world_update(struct world *world, struct vec3d player_position) {
     // TODO: Think this is broken as player can queue load for chunk thats
     // already in the chunks to load queue
-    for (int i = 0; i < CHUNKS_LOADED_PER_UPDATE; i++) {
+    for (int i = 0; i < CHUNKS_TO_LOAD_LIMIT; i++) {
         struct vec3i *chunk_position =
             priority_queue_pop(&world->chunks_to_load);
 
@@ -303,7 +303,7 @@ void world_update(struct world *world, struct vec3d player_position) {
 
     mutex_lock(&world->chunks_terrain_generated_mutex);
 
-    for (int i = 0; i < CHUNKS_LOADED_PER_UPDATE; i++) {
+    for (int i = 0; i < CHUNKS_TERRAIN_GENERATED_LIMIT; i++) {
         struct chunk *chunk = queue_dequeue(&world->chunks_terrain_generated);
 
         if (!chunk) {
@@ -323,7 +323,7 @@ void world_update(struct world *world, struct vec3d player_position) {
 
     mutex_unlock(&world->chunks_terrain_generated_mutex);
 
-    for (int i = 0; i < CHUNKS_LOADED_PER_UPDATE; i++) {
+    for (int i = 0; i < CHUNKS_MESH_NEEDED_LIMIT; i++) {
         struct chunk *chunk = queue_dequeue(&world->chunks_mesh_needed);
 
         if (!chunk) {
@@ -382,7 +382,7 @@ void world_update(struct world *world, struct vec3d player_position) {
     mutex_lock(&world->chunks_mesh_generated_mutex);
 
     // Maybe have two arrays and swap to minimise time locking mutex
-    for (int i = 0; i < CHUNKS_LOADED_PER_UPDATE; i++) {
+    for (int i = 0; i < CHUNKS_MESH_GENERATED_LIMIT; i++) {
         struct chunk *chunk = queue_dequeue(&world->chunks_mesh_generated);
 
         if (!chunk) {
@@ -396,7 +396,7 @@ void world_update(struct world *world, struct vec3d player_position) {
 
     mutex_unlock(&world->chunks_mesh_generated_mutex);
 
-    for (int i = 0; i < CHUNKS_LOADED_PER_UPDATE; i++) {
+    for (int i = 0; i < CHUNKS_BUFFERS_NEEDED_LIMIT; i++) {
         struct chunk *chunk = queue_dequeue(&world->chunks_buffers_needed);
 
         if (!chunk) {
@@ -472,8 +472,10 @@ void world_set_block(struct world *world, enum block_type type,
 
     chunk_set_block(chunk, block_chunk_position, type);
 
-    queue_enqueue(&world->chunks_mesh_needed, chunk);
-    chunk->mesh_state = CHUNK_MESH_STATE_SCHEDULED;
+    if (chunk->type == CHUNK_TYPE_FULL) {
+        queue_enqueue(&world->chunks_mesh_needed, chunk);
+        chunk->mesh_state = CHUNK_MESH_STATE_SCHEDULED;
+    }
 
     // Change to invalid then worker checks if neighbor needs regenerating
     // too
@@ -486,7 +488,7 @@ void world_set_block(struct world *world, enum block_type type,
         struct chunk *neighbor =
             hash_map_get(&world->chunks, &neighbor_position);
 
-        if (neighbor) {
+        if (neighbor && neighbor->type == CHUNK_TYPE_FULL) {
             queue_enqueue(&world->chunks_mesh_needed, neighbor);
             neighbor->mesh_state = CHUNK_MESH_STATE_SCHEDULED;
         }
@@ -501,7 +503,7 @@ void world_set_block(struct world *world, enum block_type type,
         struct chunk *neighbor =
             hash_map_get(&world->chunks, &neighbor_position);
 
-        if (neighbor) {
+        if (neighbor && neighbor->type == CHUNK_TYPE_FULL) {
             queue_enqueue(&world->chunks_mesh_needed, neighbor);
             neighbor->mesh_state = CHUNK_MESH_STATE_SCHEDULED;
         }
@@ -516,7 +518,7 @@ void world_set_block(struct world *world, enum block_type type,
         struct chunk *neighbor =
             hash_map_get(&world->chunks, &neighbor_position);
 
-        if (neighbor) {
+        if (neighbor && neighbor->type == CHUNK_TYPE_FULL) {
             queue_enqueue(&world->chunks_mesh_needed, neighbor);
             neighbor->mesh_state = CHUNK_MESH_STATE_SCHEDULED;
         }

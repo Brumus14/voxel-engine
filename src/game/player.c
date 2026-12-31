@@ -452,12 +452,13 @@ void player_manage_chunks(struct player *player, struct world *world) {
         floor(player->position.z / CHUNK_SIZE_Z),
     };
 
-    for (int z = -RENDER_DISTANCE; z <= RENDER_DISTANCE; z++) {
-        for (int y = -RENDER_DISTANCE; y <= RENDER_DISTANCE; y++) {
-            for (int x = -RENDER_DISTANCE; x <= RENDER_DISTANCE; x++) {
-                struct vec3i chunk_position = (struct vec3i){
-                    player_chunk_position.x + x, player_chunk_position.y + y,
-                    player_chunk_position.z + z};
+    for (int z = player_chunk_position.z - RENDER_DISTANCE;
+         z <= player_chunk_position.z + RENDER_DISTANCE; z++) {
+        for (int y = player_chunk_position.y - RENDER_DISTANCE;
+             y <= player_chunk_position.y + RENDER_DISTANCE; y++) {
+            for (int x = player_chunk_position.x - RENDER_DISTANCE;
+                 x <= player_chunk_position.x + RENDER_DISTANCE; x++) {
+                struct vec3i chunk_position = (struct vec3i){x, y, z};
 
                 struct vec3i chunk_block_delta = (struct vec3i){
                     chunk_position.x * CHUNK_SIZE_X - player->position.x,

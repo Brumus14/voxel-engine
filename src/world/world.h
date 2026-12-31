@@ -12,8 +12,12 @@
 
 #define WORLD_WORKER_COUNT 8
 #define CHUNKS_BUCKET_COUNT 32768
-// TODO: Rename to chunk rate limiting rate? Change this to a better
-#define CHUNKS_LOADED_PER_UPDATE 32
+// TODO: Find good way to decide these values
+#define CHUNKS_TO_LOAD_LIMIT 1024
+#define CHUNKS_TERRAIN_GENERATED_LIMIT 1024
+#define CHUNKS_MESH_NEEDED_LIMIT 1024
+#define CHUNKS_MESH_GENERATED_LIMIT 1024
+#define CHUNKS_BUFFERS_NEEDED_LIMIT 1024
 
 struct world {
     struct hash_map chunks;

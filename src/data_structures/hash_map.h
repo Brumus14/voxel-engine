@@ -12,7 +12,7 @@ struct hash_map_node {
 void hash_map_node_init(struct hash_map_node *node, void *key, void *value);
 void *hash_map_node_destroy(struct hash_map_node *node);
 
-typedef unsigned int (*hash_map_hash_function)(void *key);
+typedef unsigned long (*hash_map_hash_function)(void *key);
 typedef bool (*hash_map_key_compare_function)(void *key_a, void *key_b);
 typedef void (*hash_map_for_each_function)(void *key, void *value,
                                            void *context);

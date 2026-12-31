@@ -84,7 +84,7 @@ int main() {
         main_gui_update(&main_gui);
         pause_gui_update(&pause_gui);
 
-        printf("%f\n", 1.0 / window_get_delta_time(&window));
+        // printf("%f\n", 1.0 / window_get_delta_time(&window));
 
         if (keyboard_key_just_down(&window.keyboard, KEYCODE_I)) {
             player.collision_enabled = !player.collision_enabled;

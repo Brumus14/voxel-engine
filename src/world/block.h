@@ -28,8 +28,8 @@ enum block_face {
 };
 
 struct block_data {
-    unsigned int face_tile_indices[6];
-    bool solid; // Rename this
+    int face_tile_indices[6];
+    bool opaque;
     bool collidable;
 };
 
@@ -59,8 +59,7 @@ static const struct block_data block_data[] = {
 //     [BLOCK_TYPE_LEAF] = {{157, 157, 157, 157, 157, 157}, false, true},
 // };
 
-unsigned int block_get_face_tile_index(enum block_type type,
-                                       enum direction face);
+int block_get_face_tile_index(enum block_type type, enum direction face);
 bool block_is_solid(enum block_type type);
 bool block_is_collidable(enum block_type type);
 
