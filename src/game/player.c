@@ -21,7 +21,7 @@ void player_init(struct player *player, struct vec3d position,
     player->camera = camera;
     player->sprinting = false;
     player->flying = true;
-    player->collision_enabled = false;
+    player->collision_enabled = true;
     player->moving = false;
     player->on_ground = false;
     player->manage_chunks = true;

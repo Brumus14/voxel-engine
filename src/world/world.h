@@ -42,7 +42,7 @@ struct world {
     struct uniform_variable chunk_uniform;
 };
 
-void world_init(struct world *world);
+void world_init(struct world *world, int seed);
 void world_destroy(struct world *world);
 void world_load_chunk(struct world *world, struct vec3i position,
                       float priority);

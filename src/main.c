@@ -54,7 +54,7 @@ int main() {
     state_init(&state);
 
     struct world world;
-    world_init(&world);
+    world_init(&world, 1);
 
     struct main_gui main_gui;
     main_gui_init(&main_gui, &window);

@@ -32,7 +32,7 @@ static inline bool chunks_key_compare_function(void *key_a, void *key_b) {
     return (a->x == b->x && a->y == b->y && a->z == b->z);
 }
 
-void world_init(struct world *world) {
+void world_init(struct world *world, int seed) {
     hash_map_init(&world->chunks, CHUNKS_BUCKET_COUNT, sizeof(struct vec3i),
                   sizeof(struct chunk), chunks_hash_function,
                   chunks_key_compare_function);
@@ -59,7 +59,7 @@ void world_init(struct world *world) {
     // tilemap_init(&world->tilemap, "res/textures/minecraft.png",
     //              TEXTURE_ARRAY_FILTER_NEAREST, true, 8.0, 16, 16);
 
-    world->seed = random_int();
+    world->seed = seed;
 
     thread_pool_init(&world->workers, WORLD_WORKER_COUNT);
 

@@ -25,7 +25,7 @@ void main() {
     vec3 result = diffuse * texture_colour.rgb;
     vec3 sky = vec3(0.53, 0.81, 0.92);
 
-    // result = mix(result, sky, smoothstep(100, 120, dist));
+    result = mix(result, sky, smoothstep(288, 320, dist));
 
     frag_color_out = vec4(result, texture_colour.a);
 
